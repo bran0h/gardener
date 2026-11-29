@@ -324,7 +324,6 @@
   },
   "chat": {
     "title": "Ask",
-    "open": "Ask about it",
     "newChat": "New chat",
     "intro": "Ask anything about {name}, or send a photo of what worries you. The answer takes its schedule, diary, spot and photo into account.",
     "placeholder": "Ask about {name}…",
@@ -344,8 +343,6 @@
     "attachPhoto": "Attach a photo",
     "removePhoto": "Remove the photo",
     "homeTitle": "Ask about the home",
-    "openHome": "Ask",
-    "earlier": "Earlier chats",
     "deleteChat": "Delete this chat",
     "deleteTitle": "Delete this chat?",
     "deleteText": "It disappears for everyone in the home, photos included.",
@@ -363,6 +360,11 @@
       "species": "Species: {v}",
       "kind": "Kind: {v}",
       "notes": "Add to notes: “{v}”"
-    }
+    },
+    "fab": "Ask the assistant",
+    "chats": "Chats",
+    "wholeHome": "Whole home",
+    "about": "about {name}",
+    "noChats": "No chats yet."
   }
 }

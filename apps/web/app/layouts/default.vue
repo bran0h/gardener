@@ -15,7 +15,7 @@ onBeforeUnmount(() => document.removeEventListener('visibilitychange', onVisible
 </script>
 
 <template>
-  <div class="mx-auto flex min-h-dvh max-w-6xl flex-col px-4 pt-[env(safe-area-inset-top)] pb-[calc(4rem+env(safe-area-inset-bottom))] sm:px-6">
+  <div class="mx-auto flex min-h-dvh max-w-6xl flex-col px-4 pt-[env(safe-area-inset-top)] pb-[calc(9.5rem+env(safe-area-inset-bottom))] sm:pb-28 sm:px-6">
     <header class="flex items-center justify-between gap-3 py-4 sm:py-6">
       <div class="flex min-w-0 items-center gap-2 sm:gap-4">
         <NuxtLink to="/" class="flex shrink-0 items-center gap-2" :aria-label="$t('header.homeAria')">
@@ -36,6 +36,9 @@ onBeforeUnmount(() => document.removeEventListener('visibilitychange', onVisible
     <main class="flex-1">
       <slot />
     </main>
+
+    <!-- The assistant: floating button, chats in a dialog. -->
+    <AssistantChat />
 
     <!-- Floating add button on phones. -->
     <NuxtLink

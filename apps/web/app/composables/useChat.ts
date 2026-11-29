@@ -16,7 +16,8 @@ type StreamLine =
   | { type: 'error', error: string }
 
 /**
- * The assistant chat of one plant (plantId) or a whole home (plantId null).
+ * The assistant chats of a home. New chats are about what is on screen: the
+ * plant (plantId) or the whole home (plantId null).
  * Chats are kept in Supabase and shared by the home; the API (POST
  * /chats/:id/messages) adds the question, asks OpenRouter with the plant or
  * home data, streams the answer back and saves it.
@@ -37,12 +38,12 @@ export function useChat(scope: () => { homeId: string | null, plantId: string | 
 
   const current = computed(() => chats.value.find(c => c.id === chatId.value) ?? null)
 
+  /** Every chat of the home, newest first: about the home and about each plant. */
   async function listChats() {
-    const { homeId, plantId } = scope()
+    const { homeId } = scope()
     if (!homeId) return
-    let q = supabase.from(CHATS).select('*').eq('home_id', homeId)
-    q = plantId ? q.eq('plant_id', plantId) : q.is('plant_id', null)
-    const { data, error: e } = await q.order('updated_at', { ascending: false }).limit(30)
+    const { data, error: e } = await supabase.from(CHATS).select('*').eq('home_id', homeId)
+      .order('updated_at', { ascending: false }).limit(100)
     if (e) throw e
     chats.value = (data ?? []) as Chat[]
   }
@@ -56,13 +57,14 @@ export function useChat(scope: () => { homeId: string | null, plantId: string | 
     return rows
   }
 
-  /** The chats of this plant/home, opening the latest one. */
+  /** Lists the home's chats and opens the latest one about what is on screen. */
   async function load() {
     loading.value = true
     error.value = ''
     try {
       await listChats()
-      const latest = chats.value[0]
+      const { plantId } = scope()
+      const latest = chats.value.find(c => c.plant_id === plantId)
       chatId.value = latest?.id ?? null
       messages.value = latest ? await loadMessages(latest.id) : []
     } catch (e) {
@@ -254,7 +256,8 @@ export function useChat(scope: () => { homeId: string | null, plantId: string | 
 
   /** Keeps an answer as a note in the plant's diary. */
   async function saveToDiary(m: ChatBubble) {
-    const { plantId } = scope()
+    // The plant this chat is about, whatever page is open now.
+    const plantId = current.value?.plant_id
     if (!plantId) return
     const text = m.content.trim()
     const note = text.length > NOTE_MAX ? `${text.slice(0, NOTE_MAX - 1)}…` : text

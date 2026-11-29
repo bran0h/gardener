@@ -324,7 +324,6 @@
   },
   "chat": {
     "title": "Opýtaj sa",
-    "open": "Opýtať sa",
     "newChat": "Nový rozhovor",
     "intro": "Pýtaj sa čokoľvek o {name} alebo pošli fotku toho, čo ťa trápi. Odpoveď zohľadní rozvrh polievania, denník, miesto aj fotku.",
     "placeholder": "Opýtaj sa na {name}…",
@@ -344,8 +343,6 @@
     "attachPhoto": "Priložiť fotku",
     "removePhoto": "Odstrániť fotku",
     "homeTitle": "Opýtaj sa na domácnosť",
-    "openHome": "Opýtať sa",
-    "earlier": "Staršie rozhovory",
     "deleteChat": "Zmazať tento rozhovor",
     "deleteTitle": "Zmazať tento rozhovor?",
     "deleteText": "Zmizne pre všetkých v domácnosti, aj s fotkami.",
@@ -363,6 +360,11 @@
       "species": "Druh: {v}",
       "kind": "Typ: {v}",
       "notes": "Pridať do poznámok: „{v}“"
-    }
+    },
+    "fab": "Opýtať sa asistenta",
+    "chats": "Rozhovory",
+    "wholeHome": "Celá domácnosť",
+    "about": "o: {name}",
+    "noChats": "Zatiaľ žiadne rozhovory."
   }
 }

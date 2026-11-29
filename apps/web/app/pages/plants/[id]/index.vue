@@ -234,8 +234,6 @@ async function destroy() {
             </button>
           </div>
 
-          <AssistantChat :home-id="plant.home_id" :plant-id="plant.id" :subject="plant.name" />
-
           <!-- diary -->
           <section class="flex flex-col gap-3">
             <div class="flex items-center justify-between gap-2">

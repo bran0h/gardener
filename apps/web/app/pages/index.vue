@@ -202,44 +202,46 @@ async function skip(list: Plant[]) {
         </div>
       </section>
 
-      <!-- assistant for the whole home -->
-      <div v-if="home && plants.length" class="max-w-3xl">
-        <AssistantChat :home-id="home.id" :subject="home.name" />
-      </div>
-
       <!-- all plants -->
       <section class="flex flex-col gap-5">
-        <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-          <h2 class="squiggle self-start text-4xl">
-            {{ $t('dashboard.allPlants') }} <span class="text-2xl text-ink-soft">({{ plants.length }})</span>
-          </h2>
-          <input
-            v-model="search"
-            type="search"
-            class="input sm:w-64!"
-            :placeholder="$t('dashboard.search')"
-            :aria-label="$t('dashboard.searchAria')"
-          >
-        </div>
-        <div v-if="rooms.length > 1" class="flex flex-wrap gap-2">
-          <button
-            type="button"
-            class="chip"
-            :class="!room ? 'bg-leaf-light!' : 'bg-white!'"
-            @click="room = null"
-          >
-            {{ $t('dashboard.everywhere') }}
-          </button>
-          <button
-            v-for="r in rooms"
-            :key="r"
-            type="button"
-            class="chip"
-            :class="room === r ? 'bg-leaf-light!' : 'bg-white!'"
-            @click="room = room === r ? null : r"
-          >
-            {{ r }}
-          </button>
+        <h2 class="squiggle self-start text-4xl">
+          {{ $t('dashboard.allPlants') }} <span class="text-2xl text-ink-soft">({{ plants.length }})</span>
+        </h2>
+        <!-- One row: rooms to filter by, and a search once there is enough to search. -->
+        <div v-if="rooms.length > 1 || plants.length > 6" class="flex flex-wrap items-center gap-2">
+          <label v-if="plants.length > 6" class="relative w-full sm:w-56">
+            <svg viewBox="0 0 24 24" class="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-ink-soft" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+              <circle cx="10.5" cy="10.5" r="6" />
+              <path d="m15.2 15.4 5 4.8" />
+            </svg>
+            <input
+              v-model="search"
+              type="search"
+              class="input w-full py-1! pl-8!"
+              :placeholder="$t('dashboard.search')"
+              :aria-label="$t('dashboard.searchAria')"
+            >
+          </label>
+          <template v-if="rooms.length > 1">
+            <button
+              type="button"
+              class="chip"
+              :class="!room ? 'bg-leaf-light!' : 'bg-white!'"
+              @click="room = null"
+            >
+              {{ $t('dashboard.everywhere') }}
+            </button>
+            <button
+              v-for="r in rooms"
+              :key="r"
+              type="button"
+              class="chip"
+              :class="room === r ? 'bg-leaf-light!' : 'bg-white!'"
+              @click="room = room === r ? null : r"
+            >
+              {{ r }}
+            </button>
+          </template>
         </div>
 
         <p v-if="!groups.length" class="text-ink-soft">
