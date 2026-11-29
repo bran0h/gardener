@@ -184,11 +184,12 @@ function format(text: string) {
 </script>
 
 <template>
-  <!-- Phones: above the + button. Larger screens: bottom right. -->
+  <!-- Phones: above the + button on the home screen, in the corner elsewhere. Larger screens: bottom right. -->
   <button
     v-if="homeId && !open"
     type="button"
-    class="btn btn-water fixed right-4 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-40 size-14 p-0! sm:right-8 sm:bottom-8 sm:size-16"
+    class="btn btn-water fixed right-4 z-40 size-14 p-0! sm:right-8 sm:bottom-8 sm:size-16"
+    :class="route.name === 'index' ? 'bottom-[calc(5.5rem+env(safe-area-inset-bottom))]' : 'bottom-[calc(1.25rem+env(safe-area-inset-bottom))]'"
     :aria-label="$t('chat.fab')"
     :title="$t('chat.fab')"
     @click="show"

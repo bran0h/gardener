@@ -1,5 +1,8 @@
 <script setup lang="ts">
 const { startLive, refresh, loaded } = usePlants()
+const route = useRoute()
+/** The floating + lives on the home screen only (phones). */
+const onHome = computed(() => route.name === 'index')
 
 // Changes by others in the same home stream in live. A backgrounded app (an
 // iPhone Home Screen app especially) can miss some, so catch up on return.
@@ -15,7 +18,8 @@ onBeforeUnmount(() => document.removeEventListener('visibilitychange', onVisible
 </script>
 
 <template>
-  <div class="mx-auto flex min-h-dvh max-w-6xl flex-col px-4 pt-[env(safe-area-inset-top)] pb-[calc(9.5rem+env(safe-area-inset-bottom))] sm:pb-28 sm:px-6">
+  <div class="mx-auto flex min-h-dvh max-w-6xl flex-col px-4 pt-[env(safe-area-inset-top)] sm:pb-28"
+    :class="onHome ? 'pb-[calc(9.5rem+env(safe-area-inset-bottom))]' : 'pb-[calc(5.5rem+env(safe-area-inset-bottom))]' sm:px-6">
     <header class="flex items-center justify-between gap-3 py-4 sm:py-6">
       <div class="flex min-w-0 items-center gap-2 sm:gap-4">
         <NuxtLink to="/" class="flex shrink-0 items-center gap-2" :aria-label="$t('header.homeAria')">
@@ -40,8 +44,9 @@ onBeforeUnmount(() => document.removeEventListener('visibilitychange', onVisible
     <!-- The assistant: floating button, chats in a dialog. -->
     <AssistantChat />
 
-    <!-- Floating add button on phones. -->
+    <!-- Floating add button on phones, on the home screen. -->
     <NuxtLink
+      v-if="onHome"
       to="/plants/new"
       class="btn btn-leaf fixed right-4 bottom-[calc(1.25rem+env(safe-area-inset-bottom))] z-40 size-14 p-0! text-3xl! sm:hidden"
       :aria-label="$t('form.newPlant')"
