@@ -86,7 +86,15 @@ export function usePlants() {
   async function deletePlant(p: Plant) {
     // Collect the files first: the timeline rows go with the plant.
     const { data: photos } = await supabase.from(PHOTOS).select('path').eq('plant_id', p.id)
-    const paths = [...new Set([p.photo_path, ...(photos ?? []).map(x => x.path)].filter((x): x is string => !!x))]
+    const { data: chatPhotos } = await supabase.from('gardener_chat_messages')
+      .select('image_path, gardener_chats!inner(plant_id)')
+      .eq('gardener_chats.plant_id', p.id)
+      .not('image_path', 'is', null)
+    const paths = [...new Set([
+      p.photo_path,
+      ...(photos ?? []).map(x => x.path),
+      ...((chatPhotos ?? []) as { image_path: string | null }[]).map(x => x.image_path)
+    ].filter((x): x is string => !!x))]
     const { error } = await supabase.from(PLANTS).delete().eq('id', p.id)
     if (error) throw error
     if (paths.length) await supabase.storage.from(BUCKET).remove(paths).catch(() => {})
@@ -156,7 +164,7 @@ export function usePlants() {
     await removePhoto(photo.path).catch(() => {})
   }
 
-  async function savePlantFields(id: string, fields: Partial<Pick<Plant, 'photo_path'>>) {
+  async function savePlantFields(id: string, fields: Partial<Pick<Plant, 'photo_path' | 'water_every_days' | 'location' | 'light' | 'species' | 'kind' | 'notes'>>) {
     const { data, error } = await supabase.from(PLANTS).update(fields).eq('id', id).select().single()
     if (error) throw error
     upsertLocal(data as Plant)
@@ -279,6 +287,8 @@ export function usePlants() {
     addPhoto,
     makeCover,
     deletePhoto,
+    savePlantFields,
+    signPaths,
     logCare,
     skipToday,
     listLogs,

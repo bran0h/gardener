@@ -62,19 +62,24 @@ Screen). `node ace reminders:run` runs one pass by hand.
 The API connects as the `gardener_api` Postgres role: it bypasses RLS but can only read
 the plant columns it needs and `profiles.roles`, and update/delete push subscriptions.
 
-## Plant chat
+## Assistant chat
 
-On a plant's page, *Ask about it* opens a chat about that plant. The app sends the
-conversation to `POST /plants/:id/chat` on the API, which:
+A plant's page has a chat about that plant; the home page has one about the whole home.
+Chats are saved (`gardener_chats`, `gardener_chat_messages`) and shared by everyone in the
+home. To ask, the app sends the new question to `POST /chats/:id/messages`, and the API:
 
-1. loads the plant, its last 80 diary entries, its home and its cover photo **with the
-   caller's own Supabase token**, so RLS decides access (no new grants for `gardener_api`);
-2. puts that into the system prompt (the photo goes with the first question) and calls
-   OpenRouter with `OPENROUTER_API_KEY` / `OPENROUTER_MODEL` (default `openrouter/auto`);
-3. streams the answer back as plain text.
+1. reads the chat, its last messages and the plant (with its last 80 diary entries and cover
+   photo) or every plant of the home **with the caller's own Supabase token**, so RLS decides
+   access (no grants for `gardener_api`); it saves the question and the answer the same way;
+2. sends it to OpenRouter (`OPENROUTER_API_KEY`, `OPENROUTER_MODEL`, default `openrouter/auto`),
+   with the latest 3 photos people attached (uploaded to `gardener-photos` first);
+3. streams the answer back as NDJSON (`user`, `text`, `actions`, `done` / `error`).
 
-Conversations live only in the browser's memory, per plant. Without `OPENROUTER_API_KEY`
-the chat answers `errors.chatOff`. Set `OPENROUTER_SEND_PHOTO=false` for a text-only model.
+The model can propose changes through two tools, `update_plant` (schedule, spot, light,
+species, kind, a line for the notes) and `log_care`. They are stored on the answer and shown
+as buttons; the app performs them as the person who presses one. A plant chat answer can also
+be saved to the diary as a note. Without `OPENROUTER_API_KEY` the chat answers `errors.chatOff`;
+set `OPENROUTER_SEND_PHOTO=false` for a text-only model.
 
 ## Supabase
 
@@ -126,7 +131,7 @@ Redirects `https://*.hozza.dev/**` and `http://localhost:3000/**` are allowed by
 | `app/pages/plants/` | New, detail with diary, edit |
 | `app/composables/usePlants.ts` | All Supabase reads and writes, cached in shared state |
 | `app/composables/usePush.ts`, `components/ReminderBell.vue` | Turning reminders on/off per device |
-| `app/composables/usePlantChat.ts`, `components/PlantChat.vue` | The plant chat |
+| `app/composables/useChat.ts`, `components/AssistantChat.vue` | The assistant chat (plant and home) |
 | `shared/utils/care.ts` | Due-date maths and labels |
 | `app/components/DatePicker.vue` | The hand-drawn date picker |
 | `app/components/PlantDoodle.vue` | The hand-drawn plant illustrations |

@@ -335,11 +335,34 @@
     "suggest": {
       "watering": "Polievam ju správne?",
       "health": "Vyzerá na fotke zdravo?",
-      "repot": "Kedy ju presadiť?"
+      "repot": "Kedy ju presadiť?",
+      "attention": "Ktoré rastliny teraz potrebujú najviac pozornosti?",
+      "away": "Idem na týždeň preč. Čo mám poliať pred odchodom?",
+      "rooms": "Sú moje rastliny na správnych miestach podľa svetla?"
     },
     "takePhoto": "Odfotiť",
     "attachPhoto": "Priložiť fotku",
     "removePhoto": "Odstrániť fotku",
-    "preparingPhoto": "Pripravujem fotku…"
+    "homeTitle": "Opýtaj sa na domácnosť",
+    "openHome": "Opýtať sa",
+    "earlier": "Staršie rozhovory",
+    "deleteChat": "Zmazať tento rozhovor",
+    "deleteTitle": "Zmazať tento rozhovor?",
+    "deleteText": "Zmizne pre všetkých v domácnosti, aj s fotkami.",
+    "introHome": "Pýtaj sa na všetky rastliny v {name}: ktorá potrebuje pozornosť, čo urobiť pred cestou, ktoré miesto komu sedí.",
+    "placeholderHome": "Opýtaj sa na svoje rastliny…",
+    "apply": "Urobiť",
+    "done": "Hotovo",
+    "applied": "Hotovo ✓",
+    "saveToDiary": "Uložiť do denníka",
+    "inDiary": "V denníku",
+    "change": {
+      "water": "Polievať každý {n} deň | Polievať každé {n} dni | Polievať každých {n} dní",
+      "location": "Presunúť: {v}",
+      "light": "Svetlo: {v}",
+      "species": "Druh: {v}",
+      "kind": "Typ: {v}",
+      "notes": "Pridať do poznámok: „{v}“"
+    }
   }
 }

@@ -38,6 +38,6 @@ router
   .as('push')
 
 router
-  .post('/plants/:id/chat', [controllers.Chats, 'plant'])
-  .as('plants.chat')
+  .post('/chats/:id/messages', [controllers.Chats, 'message'])
+  .as('chats.message')
   .use(middleware.supabaseAuth())

@@ -120,3 +120,50 @@ export type PlantPhoto = {
   created_by: string | null
   created_at: string
 }
+
+/** A conversation with the assistant: about one plant, or the whole home (plant_id null). */
+export type Chat = {
+  id: string
+  home_id: string
+  plant_id: string | null
+  title: string | null
+  created_by: string | null
+  created_at: string
+  updated_at: string
+}
+
+/** Something the assistant proposed; it happens only when someone accepts it. */
+export type ChatAction =
+  | {
+    id: string
+    type: 'update_plant'
+    plant_id: string
+    changes: Partial<Pick<Plant, 'water_every_days' | 'location' | 'light' | 'species' | 'kind'>> & {
+      /** Added to the plant's notes as they are when accepted. */
+      notes_append?: string
+    }
+    reason: string
+    applied_at: string | null
+  }
+  | {
+    id: string
+    type: 'log_care'
+    plant_ids: string[]
+    kind: CareKind
+    note: string | null
+    reason: string
+    applied_at: string | null
+  }
+
+export type ChatMessageRow = {
+  id: string
+  chat_id: string
+  /** Who asked (on an answer: whose question it answers). */
+  user_id: string | null
+  role: 'user' | 'assistant'
+  content: string
+  image_path: string | null
+  actions: ChatAction[]
+  saved_to_diary_at: string | null
+  created_at: string
+}

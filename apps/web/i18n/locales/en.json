@@ -335,11 +335,34 @@
     "suggest": {
       "watering": "Am I watering it right?",
       "health": "Does it look healthy in the photo?",
-      "repot": "When should I repot it?"
+      "repot": "When should I repot it?",
+      "attention": "Which plants need the most attention right now?",
+      "away": "I'm away for a week. What should I water before I go?",
+      "rooms": "Are my plants in the right spots for their light?"
     },
     "takePhoto": "Take a photo",
     "attachPhoto": "Attach a photo",
     "removePhoto": "Remove the photo",
-    "preparingPhoto": "Preparing the photo…"
+    "homeTitle": "Ask about the home",
+    "openHome": "Ask",
+    "earlier": "Earlier chats",
+    "deleteChat": "Delete this chat",
+    "deleteTitle": "Delete this chat?",
+    "deleteText": "It disappears for everyone in the home, photos included.",
+    "introHome": "Ask about all the plants in {name}: who needs attention, what to do before a trip, which spot suits whom.",
+    "placeholderHome": "Ask about your plants…",
+    "apply": "Do it",
+    "done": "Done",
+    "applied": "Done ✓",
+    "saveToDiary": "Save to diary",
+    "inDiary": "In the diary",
+    "change": {
+      "water": "Water every {n} day | Water every {n} days",
+      "location": "Move to: {v}",
+      "light": "Light: {v}",
+      "species": "Species: {v}",
+      "kind": "Kind: {v}",
+      "notes": "Add to notes: “{v}”"
+    }
   }
 }

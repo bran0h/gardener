@@ -1,5 +1,5 @@
 import env from '#start/env'
-import type { Caller } from '#services/supabase_auth_service'
+import { eq, type SupabaseAs } from '#services/supabase_as'
 
 type PlantRow = {
   id: string
@@ -18,90 +18,117 @@ type PlantRow = {
   created_at: string
 }
 
-type LogRow = { kind: string; note: string | null; done_at: string }
+type LogRow = { plant_id: string; kind: string; note: string | null; done_at: string }
 
-export interface PlantContext {
-  name: string
-  /** Everything we know about the plant, as text for the model. */
+export interface ChatContext {
+  /** What the chat is about, for the prompt: a plant's name or the home's. */
+  subject: string
+  scope: 'plant' | 'home'
+  /** Everything we know, as text for the model. */
   facts: string
-  /** The cover photo as a data: URL, when there is one and sending it is on. */
+  /** Plants the assistant may propose changes for: id → current notes. */
+  plants: Map<string, { name: string; notes: string | null }>
+  /** The plant's cover photo as a data: URL (plant chats only). */
   photo: string | null
 }
 
-const PHOTO_MAX_BYTES = 5 * 1024 * 1024
-const LOG_LIMIT = 80
+const PLANT_LOGS = 80
+const HOME_LOGS_PER_PLANT = 6
+const DAY = 86_400_000
 
 /**
- * Loads a plant, its diary and its cover photo *as the caller* through the
- * Supabase API, so row level security decides what they may see: no extra
- * grants for the gardener_api role, and someone outside the home gets nothing.
+ * What the assistant is told about a plant or a whole home. Everything is read
+ * as the caller (SupabaseAs), so they only ever get what they may see.
  */
 export class PlantContextService {
-  #base = env.get('SUPABASE_URL').replace(/\/$/, '')
-
-  #headers(caller: Caller) {
-    return { apikey: env.get('SUPABASE_KEY'), authorization: `Bearer ${caller.token}` }
-  }
-
-  async #rest<T>(caller: Caller, path: string): Promise<T> {
-    const res = await fetch(`${this.#base}/rest/v1/${path}`, { headers: this.#headers(caller) })
-    if (!res.ok) throw new Error(`Supabase ${res.status} for ${path.split('?')[0]}`)
-    return (await res.json()) as T
-  }
-
-  async load(caller: Caller, plantId: string, today: string): Promise<PlantContext | null> {
-    const id = encodeURIComponent(plantId)
+  async plant(sb: SupabaseAs, plantId: string, today: string): Promise<ChatContext | null> {
     const [plants, logs] = await Promise.all([
-      this.#rest<PlantRow[]>(caller, `gardener_plants?id=eq.${id}&select=*`),
-      this.#rest<LogRow[]>(
-        caller,
-        `gardener_care_logs?plant_id=eq.${id}&select=kind,note,done_at&order=done_at.desc&limit=${LOG_LIMIT}`
+      sb.select<PlantRow>(`gardener_plants?id=${eq(plantId)}&select=*`),
+      sb.select<LogRow>(
+        `gardener_care_logs?plant_id=${eq(plantId)}&select=plant_id,kind,note,done_at&order=done_at.desc&limit=${PLANT_LOGS}`
       ),
     ])
     const plant = plants[0]
     if (!plant) return null
-
-    const homes = await this.#rest<{ name: string }[]>(
-      caller,
-      `gardener_homes?id=eq.${encodeURIComponent(plant.home_id)}&select=name`
-    ).catch(() => [])
+    const home = await this.#homeName(sb, plant.home_id)
 
     const sendPhoto = env.get('OPENROUTER_SEND_PHOTO') ?? true
-    const photo = sendPhoto && plant.photo_path ? await this.#photo(caller, plant.photo_path) : null
+    const photo = sendPhoto && plant.photo_path ? await sb.photo(plant.photo_path) : null
 
-    return { name: plant.name, facts: describe(plant, logs, homes[0]?.name ?? null, today), photo }
+    const lines = [`Today is ${today}.`, '']
+    if (home) lines.push(`Home: ${home}`)
+    lines.push(...describePlant(plant, today), '')
+    lines.push(`Owner notes: ${plant.notes ? `\n${plant.notes}` : '(none)'}`, '')
+    lines.push(`Care diary (newest first, up to ${PLANT_LOGS} entries):`)
+    lines.push(...diary(logs))
+
+    return {
+      subject: plant.name,
+      scope: 'plant',
+      facts: lines.join('\n'),
+      plants: new Map([[plant.id, { name: plant.name, notes: plant.notes }]]),
+      photo,
+    }
   }
 
-  async #photo(caller: Caller, path: string): Promise<string | null> {
-    const url = `${this.#base}/storage/v1/object/authenticated/gardener-photos/${path
-      .split('/')
-      .map(encodeURIComponent)
-      .join('/')}`
-    try {
-      const res = await fetch(url, { headers: this.#headers(caller) })
-      if (!res.ok) return null
-      const type = res.headers.get('content-type') ?? 'image/jpeg'
-      if (!type.startsWith('image/')) return null
-      const bytes = Buffer.from(await res.arrayBuffer())
-      if (bytes.length > PHOTO_MAX_BYTES) return null
-      return `data:${type};base64,${bytes.toString('base64')}`
-    } catch {
-      return null
+  async home(sb: SupabaseAs, homeId: string, today: string): Promise<ChatContext | null> {
+    const name = await this.#homeName(sb, homeId)
+    if (name === null) return null
+    const plants = await sb.select<PlantRow>(
+      `gardener_plants?home_id=${eq(homeId)}&select=*&order=location.asc.nullslast,name.asc`
+    )
+    const ids = plants.map((p) => p.id)
+    const logs = ids.length
+      ? await sb.select<LogRow>(
+          `gardener_care_logs?plant_id=in.(${ids.join(',')})&select=plant_id,kind,note,done_at&order=done_at.desc&limit=${Math.min(1000, ids.length * 15)}`
+        )
+      : []
+
+    const lines = [`Today is ${today}.`, `Home: ${name}`, `Plants: ${plants.length}`]
+    for (const p of plants) {
+      lines.push('', `### ${p.name}`, ...describePlant(p, today))
+      if (p.notes) lines.push(`Notes: ${p.notes.replace(/\s+/g, ' ').slice(0, 400)}`)
+      const recent = logs.filter((l) => l.plant_id === p.id).slice(0, HOME_LOGS_PER_PLANT)
+      lines.push('Recent diary:', ...diary(recent))
     }
+    if (!plants.length) lines.push('', '(no plants yet)')
+
+    return {
+      subject: name,
+      scope: 'home',
+      facts: lines.join('\n'),
+      plants: new Map(plants.map((p) => [p.id, { name: p.name, notes: p.notes }])),
+      photo: null,
+    }
+  }
+
+  async #homeName(sb: SupabaseAs, homeId: string): Promise<string | null> {
+    const rows = await sb.select<{ name: string }>(`gardener_homes?id=${eq(homeId)}&select=name`)
+    return rows[0]?.name ?? null
   }
 }
 
 const day = (iso: string) => iso.slice(0, 10)
+const dayMs = (d: string) => Date.parse(`${d}T00:00:00Z`)
 
-function describe(p: PlantRow, logs: LogRow[], home: string | null, today: string): string {
-  const lines: string[] = [`Today is ${today}.`, '', `Name: ${p.name}`]
+/** Same rule as the app (shared/utils/care.ts): days until water is due, honouring "skip". */
+function dueIn(p: PlantRow, today: string): number | null {
+  if (!p.water_every_days) return null
+  let days = p.last_watered_at
+    ? Math.round((dayMs(day(p.last_watered_at)) + p.water_every_days * DAY - dayMs(today)) / DAY)
+    : 0
+  if (p.snoozed_until)
+    days = Math.max(days, Math.round((dayMs(p.snoozed_until) - dayMs(today)) / DAY))
+  return days
+}
+
+function describePlant(p: PlantRow, today: string): string[] {
+  const lines = [`Plant id: ${p.id}`, `Name: ${p.name}`]
   if (p.species) lines.push(`Species: ${p.species}`)
   lines.push(`Kind: ${p.kind}`)
-  if (home) lines.push(`Home: ${home}`)
-  if (p.location) lines.push(`Spot: ${p.location}`)
-  if (p.light) lines.push(`Light there: ${p.light}`)
+  lines.push(`Spot: ${p.location ?? '(not set)'}`)
+  lines.push(`Light there: ${p.light ?? '(not set)'}`)
   if (p.acquired_on) lines.push(`Had since: ${p.acquired_on}`)
-  lines.push(`Added to the app: ${day(p.created_at)}`)
   lines.push(
     p.water_every_days
       ? `Watering schedule: every ${p.water_every_days} days`
@@ -111,13 +138,23 @@ function describe(p: PlantRow, logs: LogRow[], home: string | null, today: strin
   if (p.snoozed_until && p.snoozed_until >= today) {
     lines.push(`Watering skipped (soil still wet) until: ${p.snoozed_until}`)
   }
-  if (p.notes) lines.push('', 'Owner notes:', p.notes)
-
-  lines.push('', `Care diary (newest first, up to ${LOG_LIMIT} entries):`)
-  if (!logs.length) lines.push('(empty)')
-  for (const l of logs) {
-    const what = l.kind === 'skip' ? 'skipped watering (soil still wet)' : l.kind
-    lines.push(`- ${day(l.done_at)} ${what}${l.note ? `: ${l.note.replace(/\s+/g, ' ')}` : ''}`)
+  const due = dueIn(p, today)
+  if (due !== null) {
+    lines.push(
+      due < 0
+        ? `Water: overdue by ${-due} days`
+        : due === 0
+          ? 'Water: due today'
+          : `Water: due in ${due} days`
+    )
   }
-  return lines.join('\n')
+  return lines
+}
+
+function diary(logs: LogRow[]): string[] {
+  if (!logs.length) return ['(empty)']
+  return logs.map((l) => {
+    const what = l.kind === 'skip' ? 'skipped watering (soil still wet)' : l.kind
+    return `- ${day(l.done_at)} ${what}${l.note ? `: ${l.note.replace(/\s+/g, ' ')}` : ''}`
+  })
 }

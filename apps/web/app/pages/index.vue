@@ -202,6 +202,11 @@ async function skip(list: Plant[]) {
         </div>
       </section>
 
+      <!-- assistant for the whole home -->
+      <div v-if="home && plants.length" class="max-w-3xl">
+        <AssistantChat :home-id="home.id" :subject="home.name" />
+      </div>
+
       <!-- all plants -->
       <section class="flex flex-col gap-5">
         <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">

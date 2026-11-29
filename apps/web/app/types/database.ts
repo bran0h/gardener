@@ -1,5 +1,5 @@
 import type {
-  CareLog, HomeInvite, HomeMemberRow, HomePerson, HomeRow, InvitePreview, Plant, PlantPhoto, PushSubscriptionRow
+  CareLog, Chat, ChatMessageRow, HomeInvite, HomeMemberRow, HomePerson, HomeRow, InvitePreview, Plant, PlantPhoto, PushSubscriptionRow
 } from './plant'
 
 /**
@@ -52,6 +52,26 @@ export type Database = {
         Insert: Pick<PlantPhoto, 'plant_id' | 'path'> & Partial<Pick<PlantPhoto, 'taken_at'>>
         Update: Pick<PlantPhoto, 'taken_at'>
         Relationships: []
+      }
+      gardener_chats: {
+        Row: Chat
+        Insert: Pick<Chat, 'home_id'> & Partial<Pick<Chat, 'plant_id' | 'title'>>
+        Update: Pick<Chat, 'title'>
+        Relationships: []
+      }
+      gardener_chat_messages: {
+        Row: ChatMessageRow
+        Insert: never
+        Update: Partial<Pick<ChatMessageRow, 'actions' | 'saved_to_diary_at'>>
+        Relationships: [
+          {
+            foreignKeyName: 'gardener_chat_messages_chat_id_fkey'
+            columns: ['chat_id']
+            isOneToOne: false
+            referencedRelation: 'gardener_chats'
+            referencedColumns: ['id']
+          }
+        ]
       }
       gardener_push_subscriptions: {
         Row: PushSubscriptionRow
