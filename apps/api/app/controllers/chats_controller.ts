@@ -3,7 +3,7 @@ import type { HttpContext } from '@adonisjs/core/http'
 import { Readable } from 'node:stream'
 import { PlantContextService } from '#services/plant_context_service'
 import { OpenRouterService, type ChatMessage } from '#services/open_router_service'
-import { plantChatValidator } from '#validators/chat'
+import { MAX_CHAT_IMAGES, plantChatValidator } from '#validators/chat'
 
 const LANGUAGES = { en: 'English', sk: 'Slovak' } as const
 
@@ -11,7 +11,8 @@ function systemPrompt(name: string, facts: string, language: string, hasPhoto: b
   return [
     `You are a friendly, practical houseplant expert inside Gardener, an app that keeps a care diary for each plant.`,
     `The person is asking about one of their plants, "${name}". Everything the app knows about it is below.`,
-    hasPhoto ? `Their latest photo of the plant is attached to the first message.` : '',
+    hasPhoto ? `The plant's cover photo from the app is attached to the first message.` : '',
+    'The person may attach their own photos to a message (often taken just now). Look at them closely: leaves, soil, stems, pests, pot.',
     '',
     'Guidelines:',
     "- Ground your answers in this plant's data (schedule, diary, spot, light, notes). Point out patterns you notice, e.g. watering much more or less often than the schedule.",
@@ -40,8 +41,13 @@ export default class ChatsController {
       return response.serviceUnavailable({ error: 'errors.chatOff' })
     }
     const { messages, locale, today } = await request.validateUsing(plantChatValidator)
-    if (messages.at(-1)!.role !== 'user')
+    const last = messages.at(-1)!
+    if (last.role !== 'user' || (!last.content && !last.image)) {
       return response.unprocessableEntity({ error: 'errors.invalid' })
+    }
+    if (messages.filter((m) => m.image).length > MAX_CHAT_IMAGES) {
+      return response.unprocessableEntity({ error: 'errors.invalid' })
+    }
 
     const day = today ?? new Date().toISOString().slice(0, 10)
     const ctx = await plants.load(caller, String(params.id), day)
@@ -53,17 +59,17 @@ export default class ChatsController {
         content: systemPrompt(ctx.name, ctx.facts, LANGUAGES[locale ?? 'en'], !!ctx.photo),
       },
       ...messages.map((m, i): ChatMessage => {
-        if (m.role === 'assistant') return { role: 'assistant', content: m.content }
-        if (i === 0 && ctx.photo) {
-          return {
-            role: 'user',
-            content: [
-              { type: 'image_url', image_url: { url: ctx.photo } },
-              { type: 'text', text: m.content },
-            ],
-          }
+        const text = m.content ?? ''
+        if (m.role === 'assistant') return { role: 'assistant', content: text }
+        const images = [i === 0 ? ctx.photo : null, m.image].filter((u): u is string => !!u)
+        if (!images.length) return { role: 'user', content: text }
+        return {
+          role: 'user',
+          content: [
+            ...images.map((url) => ({ type: 'image_url' as const, image_url: { url } })),
+            { type: 'text' as const, text: text || '(photo)' },
+          ],
         }
-        return { role: 'user', content: m.content }
       }),
     ]
 

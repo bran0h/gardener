@@ -28,6 +28,11 @@ const bodyParserConfig = defineConfig({
    */
   json: {
     /**
+     * Plant chat messages can carry photos (a few, shrunk by the app).
+     */
+    limit: '12mb',
+
+    /**
      * Normalize empty string values to null.
      */
     convertEmptyStringsToNull: true,

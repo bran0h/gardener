@@ -326,7 +326,7 @@
     "title": "Ask",
     "open": "Ask about it",
     "newChat": "New chat",
-    "intro": "Ask anything about {name}. The answer takes its schedule, diary, spot and photo into account.",
+    "intro": "Ask anything about {name}, or send a photo of what worries you. The answer takes its schedule, diary, spot and photo into account.",
     "placeholder": "Ask about {name}…",
     "send": "Send",
     "stop": "Stop",
@@ -336,6 +336,10 @@
       "watering": "Am I watering it right?",
       "health": "Does it look healthy in the photo?",
       "repot": "When should I repot it?"
-    }
+    },
+    "takePhoto": "Take a photo",
+    "attachPhoto": "Attach a photo",
+    "removePhoto": "Remove the photo",
+    "preparingPhoto": "Preparing the photo…"
   }
 }

@@ -326,7 +326,7 @@
     "title": "Opýtaj sa",
     "open": "Opýtať sa",
     "newChat": "Nový rozhovor",
-    "intro": "Pýtaj sa čokoľvek o {name}. Odpoveď zohľadní rozvrh polievania, denník, miesto aj fotku.",
+    "intro": "Pýtaj sa čokoľvek o {name} alebo pošli fotku toho, čo ťa trápi. Odpoveď zohľadní rozvrh polievania, denník, miesto aj fotku.",
     "placeholder": "Opýtaj sa na {name}…",
     "send": "Poslať",
     "stop": "Zastaviť",
@@ -336,6 +336,10 @@
       "watering": "Polievam ju správne?",
       "health": "Vyzerá na fotke zdravo?",
       "repot": "Kedy ju presadiť?"
-    }
+    },
+    "takePhoto": "Odfotiť",
+    "attachPhoto": "Priložiť fotku",
+    "removePhoto": "Odstrániť fotku",
+    "preparingPhoto": "Pripravujem fotku…"
   }
 }

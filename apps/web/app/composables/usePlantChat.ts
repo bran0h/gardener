@@ -1,12 +1,41 @@
 import type { Database } from '~/types/database'
 
-export type ChatMessage = { role: 'user' | 'assistant', content: string }
+export type ChatMessage = {
+  role: 'user' | 'assistant'
+  content: string
+  /** A photo attached to the message, as a data: URL. */
+  image?: string
+}
 
 /** The API's way of saying "the answer broke off" once the text has started. */
 const ERROR_MARK = '\u0000'
 
 /** Keeps a bit of the conversation; the API accepts up to 40 messages. */
 const MAX_HISTORY = 30
+
+/** Only the latest few photos go along again with each question (the API allows 4). */
+const MAX_IMAGES = 3
+
+/** A picked or just-taken photo, shrunk and ready to send. */
+export async function photoToDataUrl(file: File): Promise<string> {
+  const blob = await shrinkImage(file, 1280, 0.8)
+  return await new Promise<string>((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = () => resolve(String(reader.result))
+    reader.onerror = () => reject(new Error('errors.imageProcess'))
+    reader.readAsDataURL(blob)
+  })
+}
+
+/** Older photos are left out of the request; the model already saw them. */
+function forRequest(history: ChatMessage[]): ChatMessage[] {
+  let kept = 0
+  return [...history].reverse().map((m) => {
+    if (!m.image) return m
+    if (kept++ < MAX_IMAGES) return m
+    return { role: m.role, content: m.content || '(photo sent earlier)' }
+  }).reverse()
+}
 
 /**
  * Chat about one plant. The API (apps/api, POST /plants/:id/chat) adds the
@@ -29,12 +58,13 @@ export function usePlantChat(plantId: string) {
     all.value = { ...all.value, [plantId]: list }
   }
 
-  async function ask(question: string) {
+  async function ask(question: string, image?: string) {
     const text = question.trim()
-    if (!text || busy.value) return
+    if ((!text && !image) || busy.value) return
     error.value = ''
     busy.value = true
-    const history = [...messages.value, { role: 'user' as const, content: text }].slice(-MAX_HISTORY)
+    const asked: ChatMessage = image ? { role: 'user', content: text, image } : { role: 'user', content: text }
+    const history = [...messages.value, asked].slice(-MAX_HISTORY)
     set([...history, { role: 'assistant', content: '' }])
 
     controller = new AbortController()
@@ -47,7 +77,7 @@ export function usePlantChat(plantId: string) {
         signal: controller.signal,
         headers: { 'authorization': `Bearer ${session.access_token}`, 'content-type': 'application/json' },
         body: JSON.stringify({
-          messages: history,
+          messages: forRequest(history),
           locale: i18n.locale.value === 'sk' ? 'sk' : 'en',
           today: todayInput()
         })
