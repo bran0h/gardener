@@ -42,7 +42,7 @@ async function signOut() {
   <div ref="root" class="relative" @keydown.esc="open = false">
     <button
       type="button"
-      class="btn btn-ghost btn-sm p-1!"
+      class="btn btn-ghost btn-icon"
       :aria-expanded="open"
       :aria-label="$t('menu.account')"
       :title="displayName"

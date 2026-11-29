@@ -24,14 +24,15 @@ const lastWatered = computed(() => {
 <template>
   <!-- Phones: a row (photo left). From sm up: a card (photo on top). -->
   <article
-    class="card flex gap-3 p-3! sm:flex-col"
+    class="card relative flex gap-3 p-3! sm:flex-col"
     :style="{ transform: tilt(plant.id, 0.6) }"
   >
     <NuxtLink :to="`/plants/${plant.id}`" class="shrink-0" tabindex="-1" aria-hidden="true">
       <PlantPicture :src="photo" :kind="plant.kind" :alt="plant.name" class="size-24 sm:aspect-square sm:size-auto sm:w-full" />
     </NuxtLink>
     <div class="flex min-w-0 flex-1 flex-col justify-between gap-2">
-      <NuxtLink :to="`/plants/${plant.id}`" class="min-w-0 px-1">
+      <!-- Its ::after covers the whole card, so a tap anywhere opens the plant. -->
+      <NuxtLink :to="`/plants/${plant.id}`" class="min-w-0 px-1 after:absolute after:inset-0 after:content-['']">
         <h3 class="truncate text-3xl">
           {{ plant.name }}
         </h3>
@@ -48,7 +49,7 @@ const lastWatered = computed(() => {
         <button
           v-if="plant.water_every_days"
           type="button"
-          class="btn btn-water size-8 shrink-0 p-0!"
+          class="btn btn-water btn-sm btn-icon relative z-10 shrink-0"
           :disabled="busy"
           :aria-label="$t('plant.markWatered', { name: plant.name })"
           :title="$t('plant.wateredJustNow')"

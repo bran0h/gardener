@@ -269,7 +269,7 @@ function format(text: string) {
             :class="showList ? 'hidden' : 'flex'"
           >
             <header class="flex items-center gap-2 border-b-2 border-dashed border-ink/20 px-4 py-3">
-              <button type="button" class="btn btn-sm px-2! sm:hidden" :aria-label="$t('chat.chats')" @click="showList = true">
+              <button type="button" class="btn btn-icon sm:hidden" :aria-label="$t('chat.chats')" @click="showList = true">
                 <DoodleIcon name="menu" />
               </button>
               <div class="min-w-0 flex-1">
@@ -391,7 +391,7 @@ function format(text: string) {
               <form class="flex items-end gap-2" @submit.prevent="send()">
                 <!-- Camera straight away (phones); the other one offers library, files and camera. -->
                 <label
-                  class="btn btn-sm hidden shrink-0 px-2! pointer-coarse:inline-flex"
+                  class="btn btn-icon hidden shrink-0 pointer-coarse:inline-flex"
                   :class="busy ? 'pointer-events-none opacity-60' : ''"
                   :title="$t('chat.takePhoto')"
                 >
@@ -399,7 +399,7 @@ function format(text: string) {
                   <DoodleIcon name="camera" />
                 </label>
                 <label
-                  class="btn btn-sm shrink-0 px-2!"
+                  class="btn btn-icon shrink-0"
                   :class="busy ? 'pointer-events-none opacity-60' : ''"
                   :title="$t('chat.attachPhoto')"
                 >
@@ -411,15 +411,15 @@ function format(text: string) {
                   v-model="draft"
                   rows="1"
                   maxlength="2000"
-                  class="input max-h-32 min-h-10 flex-1 resize-none field-sizing-content"
+                  class="input max-h-32 flex-1 resize-none field-sizing-content"
                   :placeholder="plantId ? $t('chat.placeholder', { name: subject }) : $t('chat.placeholderHome')"
                   :aria-label="plantId ? $t('chat.placeholder', { name: subject }) : $t('chat.placeholderHome')"
                   @keydown="onKey"
                 />
-                <button v-if="busy" type="button" class="btn btn-sm shrink-0" @click="stop">
+                <button v-if="busy" type="button" class="btn shrink-0" @click="stop">
                   {{ $t('chat.stop') }}
                 </button>
-                <button v-else type="submit" class="btn btn-leaf btn-sm shrink-0" :disabled="!draft.trim() && !photo">
+                <button v-else type="submit" class="btn btn-leaf shrink-0" :disabled="!draft.trim() && !photo">
                   {{ $t('chat.send') }}
                 </button>
               </form>

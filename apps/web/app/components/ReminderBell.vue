@@ -42,7 +42,7 @@ const hourLabel = (h: number) => time(new Date(2024, 0, 1, h), { hour: 'numeric'
   <div ref="root" class="relative" @keydown.esc="open = false">
     <button
       type="button"
-      class="btn btn-ghost btn-sm relative px-2!"
+      class="btn btn-ghost btn-icon relative"
       :aria-expanded="open"
       :aria-label="$t('reminders.title')"
       :title="$t('reminders.title')"
