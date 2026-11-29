@@ -270,7 +270,7 @@ function format(text: string) {
           >
             <header class="flex items-center gap-2 border-b-2 border-dashed border-ink/20 px-4 py-3">
               <button type="button" class="btn btn-sm px-2! sm:hidden" :aria-label="$t('chat.chats')" @click="showList = true">
-                ☰
+                <DoodleIcon name="menu" />
               </button>
               <div class="min-w-0 flex-1">
                 <h2 id="chat-title" class="truncate font-script text-3xl leading-tight font-bold">
@@ -323,7 +323,7 @@ function format(text: string) {
                   >
                     <template v-if="m.role === 'user'">
                       <img v-if="imageUrl(m)" :src="imageUrl(m)!" alt="" class="sketch mb-1 max-h-56 w-auto bg-white">
-                      <span v-else-if="m.image_path" class="block text-sm text-ink-soft">📷</span>
+                      <DoodleIcon v-else-if="m.image_path" name="image" class="mb-1 text-ink-soft" />
                       <span v-if="m.content">{{ m.content }}</span>
                     </template>
                     <template v-else>
@@ -371,7 +371,7 @@ function format(text: string) {
                       :disabled="saving === m.id"
                       @click="keep(m)"
                     >
-                      📓 {{ $t('chat.saveToDiary') }}
+                      <DoodleIcon name="diary" class="size-4!" /> {{ $t('chat.saveToDiary') }}
                     </button>
                   </div>
                 </li>
@@ -391,12 +391,12 @@ function format(text: string) {
               <form class="flex items-end gap-2" @submit.prevent="send()">
                 <!-- Camera straight away (phones); the other one offers library, files and camera. -->
                 <label
-                  class="btn btn-sun btn-sm hidden shrink-0 px-2! pointer-coarse:inline-flex"
+                  class="btn btn-sm hidden shrink-0 px-2! pointer-coarse:inline-flex"
                   :class="busy ? 'pointer-events-none opacity-60' : ''"
                   :title="$t('chat.takePhoto')"
                 >
                   <input type="file" accept="image/*" capture="environment" class="sr-only" :disabled="busy" :aria-label="$t('chat.takePhoto')" @change="onPhoto">
-                  📷
+                  <DoodleIcon name="camera" />
                 </label>
                 <label
                   class="btn btn-sm shrink-0 px-2!"
@@ -404,7 +404,7 @@ function format(text: string) {
                   :title="$t('chat.attachPhoto')"
                 >
                   <input type="file" accept="image/*" class="sr-only" :disabled="busy" :aria-label="$t('chat.attachPhoto')" @change="onPhoto">
-                  🖼️
+                  <DoodleIcon name="image" />
                 </label>
                 <textarea
                   ref="input"
@@ -423,9 +423,6 @@ function format(text: string) {
                   {{ $t('chat.send') }}
                 </button>
               </form>
-              <p class="text-center text-xs text-ink-soft">
-                {{ $t('chat.disclaimer') }}
-              </p>
             </footer>
           </section>
         </div>
