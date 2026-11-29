@@ -36,3 +36,8 @@ router
   })
   .prefix('/push')
   .as('push')
+
+router
+  .post('/plants/:id/chat', [controllers.Chats, 'plant'])
+  .as('plants.chat')
+  .use(middleware.supabaseAuth())

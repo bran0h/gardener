@@ -289,7 +289,9 @@
     "deviceNotSubscribed": "This device hasn't turned reminders on yet.",
     "imageUnreadable": "This browser cannot read that image. Try a JPEG or PNG.",
     "imageProcess": "Could not process the image.",
-    "photoTooBig": "That photo is too big."
+    "photoTooBig": "That photo is too big.",
+    "chatOff": "The plant chat is not set up on the server yet.",
+    "chatFailed": "The assistant could not answer. Try again in a moment."
   },
   "photos": {
     "title": "Photos",
@@ -319,5 +321,21 @@
     "revokeTitle": "Revoke this invite link?",
     "revokeText": "Anyone who has the link can no longer join with it.",
     "deleteHomeTitle": "Delete {name} for everyone?"
+  },
+  "chat": {
+    "title": "Ask",
+    "open": "Ask about it",
+    "newChat": "New chat",
+    "intro": "Ask anything about {name}. The answer takes its schedule, diary, spot and photo into account.",
+    "placeholder": "Ask about {name}…",
+    "send": "Send",
+    "stop": "Stop",
+    "thinking": "Thinking…",
+    "disclaimer": "Answers come from an AI model and can be wrong.",
+    "suggest": {
+      "watering": "Am I watering it right?",
+      "health": "Does it look healthy in the photo?",
+      "repot": "When should I repot it?"
+    }
   }
 }

@@ -289,7 +289,9 @@
     "deviceNotSubscribed": "Toto zariadenie ešte nemá zapnuté pripomienky.",
     "imageUnreadable": "Tento prehliadač nevie otvoriť ten obrázok. Skús JPEG alebo PNG.",
     "imageProcess": "Obrázok sa nepodarilo spracovať.",
-    "photoTooBig": "Fotka je príliš veľká."
+    "photoTooBig": "Fotka je príliš veľká.",
+    "chatOff": "Chat o rastlinách ešte nie je na serveri nastavený.",
+    "chatFailed": "Asistent nevedel odpovedať. Skús to o chvíľu."
   },
   "photos": {
     "title": "Fotky",
@@ -319,5 +321,21 @@
     "revokeTitle": "Zrušiť tento odkaz s pozvánkou?",
     "revokeText": "Kto má odkaz, už sa cez neho nepridá.",
     "deleteHomeTitle": "Zmazať {name} pre všetkých?"
+  },
+  "chat": {
+    "title": "Opýtaj sa",
+    "open": "Opýtať sa",
+    "newChat": "Nový rozhovor",
+    "intro": "Pýtaj sa čokoľvek o {name}. Odpoveď zohľadní rozvrh polievania, denník, miesto aj fotku.",
+    "placeholder": "Opýtaj sa na {name}…",
+    "send": "Poslať",
+    "stop": "Zastaviť",
+    "thinking": "Premýšľam…",
+    "disclaimer": "Odpovede tvorí AI model a môžu byť nesprávne.",
+    "suggest": {
+      "watering": "Polievam ju správne?",
+      "health": "Vyzerá na fotke zdravo?",
+      "repot": "Kedy ju presadiť?"
+    }
   }
 }

@@ -62,6 +62,20 @@ Screen). `node ace reminders:run` runs one pass by hand.
 The API connects as the `gardener_api` Postgres role: it bypasses RLS but can only read
 the plant columns it needs and `profiles.roles`, and update/delete push subscriptions.
 
+## Plant chat
+
+On a plant's page, *Ask about it* opens a chat about that plant. The app sends the
+conversation to `POST /plants/:id/chat` on the API, which:
+
+1. loads the plant, its last 80 diary entries, its home and its cover photo **with the
+   caller's own Supabase token**, so RLS decides access (no new grants for `gardener_api`);
+2. puts that into the system prompt (the photo goes with the first question) and calls
+   OpenRouter with `OPENROUTER_API_KEY` / `OPENROUTER_MODEL` (default `openrouter/auto`);
+3. streams the answer back as plain text.
+
+Conversations live only in the browser's memory, per plant. Without `OPENROUTER_API_KEY`
+the chat answers `errors.chatOff`. Set `OPENROUTER_SEND_PHOTO=false` for a text-only model.
+
 ## Supabase
 
 Self-hosted at `https://supabase.hozza.dev` (Docker in `/opt/supabase` on 169.58.223.190,
@@ -112,6 +126,7 @@ Redirects `https://*.hozza.dev/**` and `http://localhost:3000/**` are allowed by
 | `app/pages/plants/` | New, detail with diary, edit |
 | `app/composables/usePlants.ts` | All Supabase reads and writes, cached in shared state |
 | `app/composables/usePush.ts`, `components/ReminderBell.vue` | Turning reminders on/off per device |
+| `app/composables/usePlantChat.ts`, `components/PlantChat.vue` | The plant chat |
 | `shared/utils/care.ts` | Due-date maths and labels |
 | `app/components/DatePicker.vue` | The hand-drawn date picker |
 | `app/components/PlantDoodle.vue` | The hand-drawn plant illustrations |

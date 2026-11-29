@@ -47,4 +47,11 @@ export default await Env.create(new URL('../', import.meta.url), {
   // real notifications by accident.
   REMINDERS_ENABLED: Env.schema.boolean.optional(),
   REMINDERS_CRON: Env.schema.string.optional(),
+
+  // Plant chat through OpenRouter. Without a key the chat answers errors.chatOff.
+  OPENROUTER_API_KEY: Env.schema.secret.optional(),
+  // Any OpenRouter model slug; one that reads images gets the plant's photo too.
+  OPENROUTER_MODEL: Env.schema.string.optional(),
+  // Send the cover photo along (default true). Turn off for text-only models.
+  OPENROUTER_SEND_PHOTO: Env.schema.boolean.optional(),
 })

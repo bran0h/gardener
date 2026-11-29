@@ -3,6 +3,8 @@ import env from '#start/env'
 export interface Caller {
   id: string
   email: string
+  /** Their Supabase access token, for asking Supabase as them (RLS applies). */
+  token: string
 }
 
 export const APP_ROLE = 'gardener'
@@ -50,6 +52,6 @@ export class SupabaseAuthService {
     })
     if (!roleRes.ok || (await roleRes.json()) !== true) return null
 
-    return { id: user.id, email: user.email ?? '' }
+    return { id: user.id, email: user.email ?? '', token }
   }
 }
