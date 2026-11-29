@@ -18,8 +18,10 @@ onBeforeUnmount(() => document.removeEventListener('visibilitychange', onVisible
 </script>
 
 <template>
-  <div class="mx-auto flex min-h-dvh max-w-6xl flex-col px-4 pt-[env(safe-area-inset-top)] sm:pb-28"
-    :class="onHome ? 'pb-[calc(9.5rem+env(safe-area-inset-bottom))]' : 'pb-[calc(5.5rem+env(safe-area-inset-bottom))]' sm:px-6">
+  <div
+    class="mx-auto flex min-h-dvh max-w-6xl flex-col px-4 pt-[env(safe-area-inset-top)] sm:px-6 sm:pb-28"
+    :class="onHome ? 'pb-[calc(9.5rem+env(safe-area-inset-bottom))]' : 'pb-[calc(5.5rem+env(safe-area-inset-bottom))]'"
+  >
     <header class="flex items-center justify-between gap-3 py-4 sm:py-6">
       <div class="flex min-w-0 items-center gap-2 sm:gap-4">
         <NuxtLink to="/" class="flex shrink-0 items-center gap-2" :aria-label="$t('header.homeAria')">
