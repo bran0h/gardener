@@ -87,7 +87,7 @@ Every call to the model is recorded in `gardener_ai_usage` (tokens and the cost 
 written by the API as `gardener_api`, so nobody can reset their own count. Before each chat answer
 or plant recognition the API sums the person's spending since midnight (`AI_LIMIT_TIMEZONE`,
 default Europe/Bratislava) and refuses with `errors.aiLimit` past their limit: their row in
-`gardener_ai_limits`, otherwise `AI_DAILY_LIMIT_USD` (default 1.00).
+`gardener_ai_limits`, otherwise `AI_DAILY_LIMIT_USD` (default 0.10).
 
 `/admin` (people holding the `admin` role; link in the user menu) shows everyone's spending and
 sets their limits, and lists every home: rename, delete, change roles, remove people. It goes

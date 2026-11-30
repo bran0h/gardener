@@ -15,7 +15,7 @@ export type Allowance = {
 const TABLE = 'gardener_ai_usage'
 const LIMITS = 'gardener_ai_limits'
 
-export const defaultLimit = () => env.get('AI_DAILY_LIMIT_USD') ?? 1
+export const defaultLimit = () => env.get('AI_DAILY_LIMIT_USD') ?? 0.1
 const zone = () => env.get('AI_LIMIT_TIMEZONE') || 'Europe/Bratislava'
 
 /** Midnight that starts "today" for the limit. */
