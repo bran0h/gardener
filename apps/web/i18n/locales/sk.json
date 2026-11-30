@@ -395,6 +395,26 @@
     "noMembers": "Už tu nikto nebýva.",
     "deleteHomeText": "Zmizne jej {n} rastlina, denník, fotky a rozhovory pre všetkých. Na potvrdenie napíš názov. | Zmiznú jej {n} rastliny, denníky, fotky a rozhovory pre všetkých. Na potvrdenie napíš názov. | Zmizne jej {n} rastlín, denníky, fotky a rozhovory pre všetkých. Na potvrdenie napíš názov.",
     "homeDeleted": "{name} zmazaná",
-    "homeName": "Názov domácnosti"
+    "homeName": "Názov domácnosti",
+    "invites": "Pozvať kamarátov",
+    "invitesHint": "Odkaz pre jedného človeka: prihlási sa cez Google, dostane prístup do Gardenera a vlastnú domácnosť. Platí 14 dní.",
+    "inviteNote": "Pre koho je? (nepovinné)",
+    "inviteCreate": "Vytvoriť odkaz",
+    "inviteShare": "Poslať odkaz",
+    "inviteShareText": "Poď so mnou udržať rastliny nažive v Gardeneri 🌿",
+    "inviteCopied": "Odkaz skopírovaný",
+    "inviteCopiedFor": "Odkaz pre {name} skopírovaný",
+    "inviteNoNote": "Pozvánka",
+    "inviteUsed": "{name} sa pridal(a) {date}",
+    "inviteExpired": "Vypršala",
+    "inviteOpen": "Čaká · platí do {date}",
+    "revoke": "Zrušiť"
+  },
+  "join": {
+    "invitedYou": "{name} ťa pozýva do",
+    "text": "Maj prehľad o svojich rastlinách: ktorá je dnes smädná, denník starostlivosti, fotky a asistent, ktorý ich pozná.",
+    "join": "Začať",
+    "alreadyIn": "Prístup už máš.",
+    "welcome": "Vitaj v Gardeneri 🌿"
   }
 }

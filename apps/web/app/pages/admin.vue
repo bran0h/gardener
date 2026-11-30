@@ -2,7 +2,7 @@
 import type { HomeRole } from '~/types/plant'
 import type { AdminOverview } from '~/composables/useAdmin'
 
-const { checkAdmin, overview, renameHome, deleteHome, setRole, removeMember, setLimit } = useAdmin()
+const { checkAdmin, overview, renameHome, deleteHome, setRole, removeMember, setLimit, createInvite, deleteInvite, joinUrl } = useAdmin()
 const { push } = useToast()
 const { ask } = useConfirm()
 const { t } = useI18n()
@@ -99,6 +99,45 @@ async function kick(h: AdminOverview['homes'][number], m: AdminOverview['homes']
   if (ok) run(`member-${h.id}-${m.user_id}`, () => removeMember(h.id, m.user_id))
 }
 
+// App invites ------------------------------------------------------------------
+
+const inviteNote = ref('')
+const now = Date.now()
+
+function inviteState(i: AdminOverview['invites'][number]) {
+  if (i.used_at) return 'used'
+  return new Date(i.expires_at).getTime() < now ? 'expired' : 'open'
+}
+
+async function share(token: string, note: string | null) {
+  const url = joinUrl(token)
+  // Phones: the share sheet (Messages, WhatsApp…). Elsewhere: the clipboard.
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: 'Gardener', text: t('admin.inviteShareText'), url })
+      return
+    } catch (e) {
+      if ((e as Error).name === 'AbortError') return
+    }
+  }
+  await navigator.clipboard.writeText(url)
+  push(note ? t('admin.inviteCopiedFor', { name: note }) : t('admin.inviteCopied'))
+}
+
+function newInvite() {
+  const note = inviteNote.value.trim() || null
+  run('invite-new', async () => {
+    const created = await createInvite(note)
+    inviteNote.value = ''
+    await share(created.token, note).catch(() => {})
+  })
+}
+
+async function revokeInvite(id: string) {
+  if (!await ask({ title: t('confirm.revokeTitle'), message: t('confirm.revokeText'), confirm: t('admin.revoke') })) return
+  run(`invite-${id}`, () => deleteInvite(id))
+}
+
 const totalToday = computed(() => data.value?.people.reduce((s, p) => s + p.today, 0) ?? 0)
 const totalMonth = computed(() => data.value?.people.reduce((s, p) => s + p.month, 0) ?? 0)
 </script>
@@ -123,6 +162,57 @@ const totalMonth = computed(() => data.value?.people.reduce((s, p) => s + p.mont
     </p>
 
     <template v-else-if="data">
+      <!-- invites to the app -->
+      <section class="flex flex-col gap-4">
+        <h2 class="squiggle self-start text-4xl">
+          {{ $t('admin.invites') }}
+        </h2>
+        <p class="text-sm text-ink-soft">
+          {{ $t('admin.invitesHint') }}
+        </p>
+        <form class="flex max-w-xl gap-2" @submit.prevent="newInvite">
+          <input
+            v-model="inviteNote"
+            class="input"
+            maxlength="80"
+            :placeholder="$t('admin.inviteNote')"
+            :aria-label="$t('admin.inviteNote')"
+          >
+          <button type="submit" class="btn btn-leaf shrink-0" :disabled="busy === 'invite-new'">
+            {{ $t('admin.inviteCreate') }}
+          </button>
+        </form>
+
+        <ul v-if="data.invites.length" class="flex max-w-3xl flex-col divide-y-2 divide-dashed divide-ink/15">
+          <li v-for="i in data.invites" :key="i.id" class="flex flex-wrap items-center gap-x-3 gap-y-1 py-2">
+            <div class="min-w-0 flex-1 basis-48">
+              <p class="truncate">
+                {{ i.note || $t('admin.inviteNoNote') }}
+              </p>
+              <p class="text-sm text-ink-soft">
+                <template v-if="inviteState(i) === 'used'">
+                  {{ $t('admin.inviteUsed', { name: i.used_by || $t('common.someone'), date: formatDay(i.used_at!) }) }}
+                </template>
+                <template v-else-if="inviteState(i) === 'expired'">
+                  {{ $t('admin.inviteExpired') }}
+                </template>
+                <template v-else>
+                  {{ $t('admin.inviteOpen', { date: formatDay(i.expires_at) }) }}
+                </template>
+              </p>
+            </div>
+            <template v-if="inviteState(i) === 'open'">
+              <button type="button" class="btn btn-sm" @click="share(i.token, i.note)">
+                {{ $t('admin.inviteShare') }}
+              </button>
+              <button type="button" class="btn btn-ghost btn-sm" :disabled="busy === `invite-${i.id}`" @click="revokeInvite(i.id)">
+                {{ $t('admin.revoke') }}
+              </button>
+            </template>
+          </li>
+        </ul>
+      </section>
+
       <!-- AI spending and limits -->
       <section class="flex flex-col gap-4">
         <div class="flex flex-wrap items-end justify-between gap-2">

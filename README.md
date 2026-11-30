@@ -93,6 +93,10 @@ default Europe/Bratislava) and refuses with `errors.aiLimit` past their limit: t
 sets their limits, and lists every home: rename, delete, change roles, remove people. It goes
 through the API (`/admin/*`, `app/middleware/admin_middleware.ts`), not RLS.
 
+App invites: on `/admin`, *Create link* makes a one-person link `/join/<token>` (14 days,
+`gardener_app_invites`). Accepting it (`gardener_accept_app_invite`) grants the `gardener` role and
+gives the person their own home; `/join/` is reachable without the role, like `/invite/`.
+
 Plant recognition: in the plant form, *Recognise from photo* sends the photo to `POST /ai/identify`,
 which asks the model for name, species, kind, light, watering interval and tips, and fills the form.
 

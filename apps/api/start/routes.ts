@@ -61,6 +61,8 @@ router
       .delete('homes/:id/members/:userId', [controllers.Admin, 'removeMember'])
       .as('members.remove')
     router.put('limits/:userId', [controllers.Admin, 'setLimit']).as('limits.set')
+    router.post('invites', [controllers.Admin, 'createInvite']).as('invites.create')
+    router.delete('invites/:id', [controllers.Admin, 'deleteInvite']).as('invites.delete')
   })
   .prefix('/admin')
   .as('admin')

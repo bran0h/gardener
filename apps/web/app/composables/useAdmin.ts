@@ -1,8 +1,20 @@
 import type { Database } from '~/types/database'
 import type { HomeRole } from '~/types/plant'
 
+export type AppInvite = {
+  id: string
+  token: string
+  note: string | null
+  expires_at: string
+  used_at: string | null
+  created_at: string
+  /** Name or email of who accepted it. */
+  used_by: string | null
+}
+
 export type AdminOverview = {
   defaultLimit: number
+  invites: AppInvite[]
   homes: {
     id: string
     name: string
@@ -51,5 +63,10 @@ export function useAdmin() {
   const setLimit = (userId: string, dailyUsd: number | null) =>
     api(`/admin/limits/${userId}`, { method: 'PUT', body: { daily_usd: dailyUsd } })
 
-  return { isAdmin, checkAdmin, overview, renameHome, deleteHome, setRole, removeMember, setLimit }
+  const createInvite = (note: string | null) =>
+    api<Pick<AppInvite, 'id' | 'token' | 'expires_at'>>('/admin/invites', { method: 'POST', body: { note } })
+  const deleteInvite = (id: string) => api(`/admin/invites/${id}`, { method: 'DELETE' })
+  const joinUrl = (token: string) => `${window.location.origin}/join/${token}`
+
+  return { isAdmin, checkAdmin, overview, createInvite, deleteInvite, joinUrl, renameHome, deleteHome, setRole, removeMember, setLimit }
 }

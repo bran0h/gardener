@@ -395,6 +395,26 @@
     "noMembers": "Nobody lives here any more.",
     "deleteHomeText": "Its {n} plant, diary, photos and chats go for everyone. Type the name to confirm. | Its {n} plants, diaries, photos and chats go for everyone. Type the name to confirm.",
     "homeDeleted": "{name} deleted",
-    "homeName": "Home name"
+    "homeName": "Home name",
+    "invites": "Invite friends",
+    "invitesHint": "A link for one person: they sign in with Google, get access to Gardener and their own home. Valid for 14 days.",
+    "inviteNote": "Who is it for? (optional)",
+    "inviteCreate": "Create link",
+    "inviteShare": "Send link",
+    "inviteShareText": "Come keep your plants alive with me in Gardener 🌿",
+    "inviteCopied": "Link copied",
+    "inviteCopiedFor": "Link for {name} copied",
+    "inviteNoNote": "Invite",
+    "inviteUsed": "{name} joined {date}",
+    "inviteExpired": "Expired",
+    "inviteOpen": "Waiting · valid until {date}",
+    "revoke": "Revoke"
+  },
+  "join": {
+    "invitedYou": "{name} invites you to",
+    "text": "Keep track of your plants: who needs water today, a diary of care, photos and an assistant that knows them.",
+    "join": "Start",
+    "alreadyIn": "You already have access.",
+    "welcome": "Welcome to Gardener 🌿"
   }
 }

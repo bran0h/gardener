@@ -83,6 +83,14 @@ export type Database = {
     }
     Views: { [_ in never]: never }
     Functions: {
+      gardener_app_invite_preview: {
+        Args: { invite_token: string }
+        Returns: { invited_by: string | null, expires_at: string, already_in: boolean }[]
+      }
+      gardener_accept_app_invite: {
+        Args: { invite_token: string }
+        Returns: string
+      }
       has_role: {
         Args: { role_name: string }
         Returns: boolean

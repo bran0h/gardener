@@ -5,7 +5,7 @@ export default defineNuxtRouteMiddleware(async (to) => {
   // The Supabase module redirects signed-out visitors; this is the role check.
   if (!useSupabaseUser().value) return
   // Invite links work for anyone signed in: joining is what grants the role.
-  if (to.path.startsWith('/invite/')) return
+  if (to.path.startsWith('/invite/') || to.path.startsWith('/join/')) return
 
   const { check, reset, lastError } = useAccess()
   const result = await check()

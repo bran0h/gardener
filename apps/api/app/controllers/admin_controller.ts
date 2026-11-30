@@ -2,7 +2,12 @@ import type { HttpContext } from '@adonisjs/core/http'
 import db from '@adonisjs/lucid/services/db'
 import { DateTime } from 'luxon'
 import { dayStart, defaultLimit } from '#services/ai_usage_service'
-import { adminHomeValidator, adminLimitValidator, adminMemberValidator } from '#validators/ai'
+import {
+  adminHomeValidator,
+  adminInviteValidator,
+  adminLimitValidator,
+  adminMemberValidator,
+} from '#validators/ai'
 
 type Row = Record<string, any>
 
@@ -22,34 +27,51 @@ export default class AdminController {
     const monthAgo = DateTime.now().minus({ days: 30 }).toJSDate()
     const today = dayStart()
 
-    const [homes, members, plants, people, spentToday, spentMonth, limits] = await Promise.all([
-      db.from('gardener_homes').select('id', 'name', 'created_at').orderBy('name'),
-      db
-        .from('gardener_home_members as m')
-        .leftJoin('profiles as p', 'p.id', 'm.user_id')
-        .select('m.home_id', 'm.user_id', 'm.role', 'm.joined_at', 'p.full_name', 'p.email')
-        .orderBy('m.joined_at'),
-      db.from('gardener_plants').select('home_id').count('id as n').groupBy('home_id'),
-      db
-        .from('profiles')
-        .select('id', 'full_name', 'avatar_url', 'email', 'roles')
-        .whereRaw(`roles && array['gardener', 'admin']::text[]`),
-      db
-        .from('gardener_ai_usage')
-        .select('user_id')
-        .sum('cost_usd as cost')
-        .count('id as calls')
-        .where('created_at', '>=', today)
-        .groupBy('user_id'),
-      db
-        .from('gardener_ai_usage')
-        .select('user_id')
-        .sum('cost_usd as cost')
-        .count('id as calls')
-        .where('created_at', '>=', monthAgo)
-        .groupBy('user_id'),
-      db.from('gardener_ai_limits').select('user_id', 'daily_usd'),
-    ])
+    const [homes, members, plants, people, spentToday, spentMonth, limits, invites] =
+      await Promise.all([
+        db.from('gardener_homes').select('id', 'name', 'created_at').orderBy('name'),
+        db
+          .from('gardener_home_members as m')
+          .leftJoin('profiles as p', 'p.id', 'm.user_id')
+          .select('m.home_id', 'm.user_id', 'm.role', 'm.joined_at', 'p.full_name', 'p.email')
+          .orderBy('m.joined_at'),
+        db.from('gardener_plants').select('home_id').count('id as n').groupBy('home_id'),
+        db
+          .from('profiles')
+          .select('id', 'full_name', 'avatar_url', 'email', 'roles')
+          .whereRaw(`roles && array['gardener', 'admin']::text[]`),
+        db
+          .from('gardener_ai_usage')
+          .select('user_id')
+          .sum('cost_usd as cost')
+          .count('id as calls')
+          .where('created_at', '>=', today)
+          .groupBy('user_id'),
+        db
+          .from('gardener_ai_usage')
+          .select('user_id')
+          .sum('cost_usd as cost')
+          .count('id as calls')
+          .where('created_at', '>=', monthAgo)
+          .groupBy('user_id'),
+        db.from('gardener_ai_limits').select('user_id', 'daily_usd'),
+        db
+          .from('gardener_app_invites as i')
+          .leftJoin('profiles as p', 'p.id', 'i.used_by')
+          .select(
+            'i.id',
+            'i.token',
+            'i.note',
+            'i.expires_at',
+            'i.used_at',
+            'i.created_at',
+            'p.full_name as used_by_name',
+            'p.email as used_by_email'
+          )
+          .where((q) => q.whereNotNull('i.used_at').orWhere('i.expires_at', '>', monthAgo))
+          .orderBy('i.created_at', 'desc')
+          .limit(50),
+      ])
 
     const by = (rows: Row[]) => new Map(rows.map((r) => [r.user_id as string, r]))
     const todayBy = by(spentToday)
@@ -59,6 +81,15 @@ export default class AdminController {
 
     return {
       defaultLimit: defaultLimit(),
+      invites: invites.map((i: Row) => ({
+        id: i.id,
+        token: i.token,
+        note: i.note,
+        expires_at: i.expires_at,
+        used_at: i.used_at,
+        created_at: i.created_at,
+        used_by: i.used_at ? i.used_by_name || i.used_by_email || null : null,
+      })),
       homes: homes.map((h: Row) => ({
         id: h.id,
         name: h.name,
@@ -135,6 +166,27 @@ export default class AdminController {
       if (key) return response.conflict({ error: key })
       throw error
     }
+    return { ok: true }
+  }
+
+  /** An invite to the app: whoever accepts gets the gardener role and a home. */
+  async createInvite({ request, caller }: HttpContext) {
+    const { note, days } = await request.validateUsing(adminInviteValidator)
+    const [invite] = await db
+      .table('gardener_app_invites')
+      .insert({
+        note: note || null,
+        created_by: caller.id,
+        expires_at: DateTime.now()
+          .plus({ days: days ?? 14 })
+          .toJSDate(),
+      })
+      .returning(['id', 'token', 'expires_at'])
+    return invite
+  }
+
+  async deleteInvite({ params }: HttpContext) {
+    await db.from('gardener_app_invites').where('id', params.id).delete()
     return { ok: true }
   }
 

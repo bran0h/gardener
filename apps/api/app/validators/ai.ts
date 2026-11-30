@@ -24,3 +24,11 @@ export const adminMemberValidator = vine.compile(
 export const adminLimitValidator = vine.compile(
   vine.object({ daily_usd: vine.number().min(0).max(1000).nullable() })
 )
+
+/** POST /admin/invites: an app invite, optionally labelled. */
+export const adminInviteValidator = vine.compile(
+  vine.object({
+    note: vine.string().trim().maxLength(80).nullable().optional(),
+    days: vine.number().withoutDecimals().min(1).max(90).optional(),
+  })
+)
