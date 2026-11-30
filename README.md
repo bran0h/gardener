@@ -106,13 +106,12 @@ Self-hosted at `https://supabase.hozza.dev` (Docker in `/opt/supabase` on 169.58
 Caddy for TLS). Our changes to the upstream bundle live in `docker-compose.hozza.yml`,
 `.env` and the `gardener-api.hozza.dev` block in `volumes/proxy/caddy/Caddyfile`.
 
-Migrations in `supabase/migrations` are applied by hand through the db container
-(Postgres is not exposed publicly). Create tables as `postgres` so ownership matches:
-
-```bash
-{ echo "set role postgres;"; cat file.sql; } | ssh root@169.58.223.190 \
-  'docker exec -i supabase-db psql -U supabase_admin -d postgres -v ON_ERROR_STOP=1'
-```
+Migrations in `supabase/migrations` are applied by the API deploy: `deploy/api/migrate.sh` runs
+before the image is built and applies every file not yet in `public.gardener_schema_migrations`, in
+order, each in one transaction with its row there. Files run as `postgres` (so ownership matches),
+except those whose first line says `-- Run as supabase_admin` (storage policies). A failing
+migration stops the deploy. Pushing a new file under `supabase/migrations/` is enough; to run them
+by hand: `sh /opt/gardener/src/deploy/api/migrate.sh` on the server.
 
 Redirects `https://*.hozza.dev/**` and `http://localhost:3000/**` are allowed by
 `ADDITIONAL_REDIRECT_URLS`, so `/confirm` needs no setup.
@@ -121,7 +120,7 @@ Redirects `https://*.hozza.dev/**` and `http://localhost:3000/**` are allowed by
 
 - **Web**: Vercel project `gardener`, root directory `apps/web`, deploys on every push to `main`.
   Env: `SUPABASE_URL`, `SUPABASE_KEY` (`NUXT_PUBLIC_API_URL` defaults to the API above).
-- **API**: on the server, `sh /opt/gardener/src/deploy/api/deploy.sh` pulls `main`, builds
+- **API**: on the server, `sh /opt/gardener/src/deploy/api/deploy.sh` pulls `main`, applies new migrations, builds
   `gardener-api:<sha>` from `apps/api/Dockerfile` and restarts it. Its settings live in
   `/opt/gardener/.env.api` (template: `deploy/api/.env.api.example`).
 

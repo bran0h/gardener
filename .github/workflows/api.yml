@@ -6,6 +6,7 @@ on:
     paths:
       - 'apps/api/**'
       - 'deploy/api/**'
+      - 'supabase/migrations/**'
       - 'pnpm-lock.yaml'
       - '.github/workflows/api.yml'
   workflow_dispatch:

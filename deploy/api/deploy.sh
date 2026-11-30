@@ -20,6 +20,9 @@ SHA=$(git -C "$SRC" rev-parse --short HEAD)
 cp "$SRC/deploy/api/docker-compose.yml" "$ROOT/docker-compose.yml"
 [ -f "$ROOT/.env.api" ] || { echo "Missing $ROOT/.env.api (see deploy/api/.env.api.example)"; exit 1; }
 
+# Database first: the new API may need the new schema. A failure stops here.
+SRC="$SRC" sh "$SRC/deploy/api/migrate.sh"
+
 echo "Building gardener-api:$SHA"
 docker build -q -f "$SRC/apps/api/Dockerfile" -t "gardener-api:$SHA" "$SRC" >/dev/null
 
