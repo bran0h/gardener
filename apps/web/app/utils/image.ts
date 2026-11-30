@@ -1,5 +1,5 @@
 /** Scale a photo down and re-encode it as JPEG so uploads stay small. */
-export async function shrinkImage(file: File, max = 1400, quality = 0.85): Promise<Blob> {
+export async function shrinkImage(file: Blob, max = 1400, quality = 0.85): Promise<Blob> {
   let bitmap: ImageBitmap
   try {
     bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' })
@@ -20,5 +20,15 @@ export async function shrinkImage(file: File, max = 1400, quality = 0.85): Promi
       'image/jpeg',
       quality
     )
+  })
+}
+
+/** A blob as a data: URL (for sending a photo in a JSON body). */
+export function blobToDataUrl(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = () => resolve(String(reader.result))
+    reader.onerror = () => reject(new Error('errors.imageProcess'))
+    reader.readAsDataURL(blob)
   })
 }

@@ -54,4 +54,8 @@ export default await Env.create(new URL('../', import.meta.url), {
   OPENROUTER_MODEL: Env.schema.string.optional(),
   // Send the cover photo along (default true). Turn off for text-only models.
   OPENROUTER_SEND_PHOTO: Env.schema.boolean.optional(),
+  // Spending limit per person and day, in US dollars (admins can set their own per person).
+  AI_DAILY_LIMIT_USD: Env.schema.number.optional(),
+  // Which midnight starts the day for that limit.
+  AI_LIMIT_TIMEZONE: Env.schema.string.optional(),
 })

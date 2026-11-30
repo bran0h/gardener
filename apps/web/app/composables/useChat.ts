@@ -1,5 +1,6 @@
 import type { Database } from '~/types/database'
 import type { Chat, ChatAction, ChatMessageRow } from '~/types/plant'
+import type { Allowance } from '~/composables/useApi'
 
 const CHATS = 'gardener_chats'
 const MESSAGES = 'gardener_chat_messages'
@@ -12,7 +13,7 @@ type StreamLine =
   | { type: 'user', message: ChatMessageRow }
   | { type: 'text', text: string }
   | { type: 'actions', actions: ChatAction[] }
-  | { type: 'done', message: ChatMessageRow }
+  | { type: 'done', message: ChatMessageRow, allowance?: Allowance }
   | { type: 'error', error: string }
 
 /**
@@ -34,6 +35,15 @@ export function useChat(scope: () => { homeId: string | null, plantId: string | 
   const loading = ref(false)
   const busy = ref(false)
   const error = ref('')
+  /** Today's AI spending against the person's limit. */
+  const allowance = useState<Allowance | null>('ai-allowance', () => null)
+  const { api } = useApi()
+
+  function refreshAllowance() {
+    api<Allowance>('/ai/usage').then((a) => {
+      allowance.value = a
+    }).catch(() => {})
+  }
   let controller: AbortController | null = null
 
   const current = computed(() => chats.value.find(c => c.id === chatId.value) ?? null)
@@ -59,6 +69,7 @@ export function useChat(scope: () => { homeId: string | null, plantId: string | 
 
   /** Lists the home's chats and opens the latest one about what is on screen. */
   async function load() {
+    refreshAllowance()
     loading.value = true
     error.value = ''
     try {
@@ -172,7 +183,8 @@ export function useChat(scope: () => { homeId: string | null, plantId: string | 
         })
       })
       if (!res.ok || !res.body) {
-        const body = await res.json().catch(() => ({})) as { error?: string, message?: ChatMessageRow }
+        const body = await res.json().catch(() => ({})) as { error?: string, message?: ChatMessageRow, allowance?: Allowance }
+        if (body.allowance) allowance.value = body.allowance
         if (body.message) {
           patch(askedId, { ...body.message, pending: false })
           askedId = body.message.id
@@ -204,6 +216,7 @@ export function useChat(scope: () => { homeId: string | null, plantId: string | 
           } else if (event.type === 'done') {
             patch(answerId, { ...event.message, pending: false })
             answerId = event.message.id
+            if (event.allowance) allowance.value = event.allowance
             finished = true
           } else if (event.type === 'error') {
             throw new Error(event.error)
@@ -268,7 +281,7 @@ export function useChat(scope: () => { homeId: string | null, plantId: string | 
   const imageUrl = (m: ChatBubble) => (m.image_path ? pathUrl(m.image_path) : null)
 
   return {
-    chats, chatId, current, messages, loading, busy, error,
+    chats, chatId, current, messages, loading, busy, error, allowance,
     load, open, fresh, remove, ask, stop, apply, saveToDiary, imageUrl
   }
 }

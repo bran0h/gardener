@@ -61,6 +61,50 @@ onBeforeUnmount(() => {
   if (objectUrl) URL.revokeObjectURL(objectUrl)
 })
 
+// Recognising the plant in the photo (the API asks the model) ---------------------
+
+type Guess = {
+  name: string | null
+  species: string | null
+  kind: PlantKind | null
+  light: Light | null
+  water_every_days: number | null
+  notes: string | null
+  confidence: number | null
+}
+
+const { api } = useApi()
+const { locale } = useI18n()
+const identifying = ref(false)
+const guess = ref<Guess | null>(null)
+const identifyError = ref('')
+
+async function identify() {
+  if (!photoPreview.value) return
+  identifying.value = true
+  identifyError.value = ''
+  try {
+    const source = photoFile.value ?? await (await fetch(photoPreview.value)).blob()
+    const image = await blobToDataUrl(await shrinkImage(source, 1024, 0.8))
+    const g = await api<Guess>('/ai/identify', {
+      method: 'POST',
+      body: { image, locale: locale.value === 'sk' ? 'sk' : 'en', home_id: home.value?.id }
+    })
+    // Fills what it knows; a name or notes someone already wrote stay.
+    if (g.name && !form.name.trim()) form.name = g.name
+    if (g.species) form.species = g.species
+    if (g.kind) form.kind = g.kind
+    if (g.light) form.light = g.light
+    if (g.water_every_days) form.water_every_days = g.water_every_days
+    if (g.notes && !form.notes.trim()) form.notes = g.notes
+    guess.value = g
+  } catch (e) {
+    identifyError.value = errMsg(e)
+  } finally {
+    identifying.value = false
+  }
+}
+
 function blank(v: string) {
   const t = v.trim()
   return t ? t : null
@@ -147,6 +191,25 @@ async function submit() {
             {{ $t('common.remove') }}
           </button>
         </div>
+        <button
+          v-if="photoPreview"
+          type="button"
+          class="btn btn-water btn-sm"
+          :disabled="identifying"
+          @click="identify"
+        >
+          <DoodleIcon name="identify" class="size-4!" />
+          {{ identifying ? $t('form.identifying') : $t('form.identify') }}
+        </button>
+        <p v-if="identifyError" class="text-center text-sm text-rose" role="alert">
+          {{ identifyError }}
+        </p>
+        <p v-else-if="guess" class="text-center text-sm text-ink-soft">
+          {{ $t('form.identified', { species: guess.species ?? guess.name ?? '?' }) }}
+          <template v-if="guess.confidence !== null">
+            ({{ $t('form.confidence', { n: Math.round(guess.confidence * 100) }) }})
+          </template>
+        </p>
       </div>
 
       <fieldset>

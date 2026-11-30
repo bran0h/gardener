@@ -14,6 +14,7 @@ const { push } = useToast()
 const { ask: confirm } = useConfirm()
 const { t } = useI18n()
 const { formatDay } = useFormat()
+const money = useMoney()
 
 const pagePlant = computed(() =>
   route.name === 'plants-id' ? plants.value.find(p => p.id === String(route.params.id)) ?? null : null
@@ -21,7 +22,7 @@ const pagePlant = computed(() =>
 const homeId = computed(() => pagePlant.value?.home_id ?? home.value?.id ?? null)
 
 const {
-  chats, chatId, current, messages, loading, busy, error,
+  chats, chatId, current, messages, loading, busy, error, allowance,
   load, open: openChat, fresh, remove, ask, stop, apply, saveToDiary, imageUrl
 } = useChat(() => ({ homeId: homeId.value, plantId: pagePlant.value?.id ?? null }))
 
@@ -262,6 +263,10 @@ function format(text: string) {
                 </button>
               </li>
             </ol>
+            <!-- Today's spending against the daily limit. -->
+            <p v-if="allowance" class="border-t-2 border-dashed border-ink/20 px-4 py-3 text-xs text-ink-soft" :class="allowance.spent >= allowance.limit ? 'text-rose!' : ''">
+              {{ $t('chat.usage', { spent: money(allowance.spent), limit: money(allowance.limit) }) }}
+            </p>
           </aside>
 
           <!-- the conversation -->

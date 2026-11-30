@@ -11,6 +11,7 @@ import {
 import { CHAT_TOOLS, describeActions, toActions, type ChatAction } from '#services/chat_actions'
 import { SupabaseAs, eq } from '#services/supabase_as'
 import { chatMessageValidator } from '#validators/chat'
+import { AiUsageService, addUsage, noUsage } from '#services/ai_usage_service'
 
 const LANGUAGES = { en: 'English', sk: 'Slovak' } as const
 
@@ -71,7 +72,8 @@ export default class ChatsController {
   async message(
     { request, response, params, caller, logger }: HttpContext,
     contexts: PlantContextService,
-    openRouter: OpenRouterService
+    openRouter: OpenRouterService,
+    usage: AiUsageService
   ) {
     if (!OpenRouterService.enabled) {
       return response.serviceUnavailable({ error: 'errors.chatOff' })
@@ -102,6 +104,11 @@ export default class ChatsController {
       ),
     ])
     if (!ctx) return response.notFound({ error: 'errors.notFound' })
+
+    const allowance = await usage.allowance(caller.id)
+    if (allowance.spent >= allowance.limit) {
+      return response.tooManyRequests({ error: 'errors.aiLimit', allowance })
+    }
 
     const asked = await sb.insert<MessageRow>('gardener_chat_messages', {
       chat_id: chatId,
@@ -147,6 +154,8 @@ export default class ChatsController {
           let text = ''
           const actions: ChatAction[] = []
           let saved = false
+          let spent = noUsage()
+          let model: string | null = null
           try {
             let stream = first
             // A second round only when the model proposed something without saying anything.
@@ -156,8 +165,11 @@ export default class ChatsController {
                 if (e.type === 'text') {
                   text += e.text
                   yield line({ type: 'text', text: e.text })
-                } else {
+                } else if (e.type === 'tools') {
                   calls.push(...e.calls)
+                } else {
+                  spent = addUsage(spent, e.usage)
+                  model = e.model ?? model
                 }
               }
               const proposed = toActions(calls, ctx)
@@ -189,7 +201,11 @@ export default class ChatsController {
             if (!text.trim() && !actions.length) throw new Error('empty answer')
             const message = await save(text, actions)
             saved = true
-            yield line({ type: 'done', message })
+            yield line({
+              type: 'done',
+              message,
+              allowance: { ...allowance, spent: allowance.spent + spent.costUsd },
+            })
           } catch (error) {
             if (abort.signal.aborted) return
             logger.error({ err: error }, 'chat: answer broke off')
@@ -198,6 +214,11 @@ export default class ChatsController {
             // Keep what did arrive, also when the person pressed Stop.
             if (!saved && (text.trim() || actions.length)) {
               await save(text, actions).catch(() => {})
+            }
+            if (spent.costUsd || spent.promptTokens) {
+              await usage
+                .record(caller.id, 'chat', spent, { homeId: chat.home_id, model })
+                .catch((err) => logger.error({ err }, 'chat: could not record usage'))
             }
           }
         })()

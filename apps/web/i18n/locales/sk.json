@@ -27,7 +27,8 @@
     "account": "Účet",
     "signedInAs": "Prihlásený ako",
     "language": "Jazyk",
-    "signOut": "Odhlásiť sa"
+    "signOut": "Odhlásiť sa",
+    "admin": "Správa"
   },
   "dashboard": {
     "greeting": {
@@ -122,7 +123,11 @@
     "saving": "Ukladám…",
     "plantIt": "Zasadiť!",
     "saveChanges": "Uložiť zmeny",
-    "newPlant": "Nová rastlina"
+    "newPlant": "Nová rastlina",
+    "identify": "Rozpoznať z fotky",
+    "identifying": "Pozerám zblízka…",
+    "identified": "Vyzerá to na {species}. Skontroluj, čo sa vyplnilo.",
+    "confidence": "istota {n} %"
   },
   "kinds": {
     "leafy": "Listnatá",
@@ -291,7 +296,9 @@
     "imageProcess": "Obrázok sa nepodarilo spracovať.",
     "photoTooBig": "Fotka je príliš veľká.",
     "chatOff": "Chat o rastlinách ešte nie je na serveri nastavený.",
-    "chatFailed": "Asistent nevedel odpovedať. Skús to o chvíľu."
+    "chatFailed": "Asistent nevedel odpovedať. Skús to o chvíľu.",
+    "aiLimit": "Dnešný limit pre asistenta je vyčerpaný. Obnoví sa o polnoci.",
+    "notAPlant": "Toto nevyzerá ako rastlina. Skús fotku zbližša."
   },
   "photos": {
     "title": "Fotky",
@@ -364,6 +371,30 @@
     "chats": "Rozhovory",
     "wholeHome": "Celá domácnosť",
     "about": "o: {name}",
-    "noChats": "Zatiaľ žiadne rozhovory."
+    "noChats": "Zatiaľ žiadne rozhovory.",
+    "usage": "Dnes {spent} z {limit}"
+  },
+  "admin": {
+    "title": "Správa",
+    "notAdmin": "Táto stránka je len pre adminov.",
+    "ai": "Výdavky na asistenta",
+    "totals": "Dnes {today} · posledných 30 dní {month}",
+    "limitHint": "Denný limit na osobu, počíta sa od polnoci. Prázdne pole znamená predvolený ({limit}).",
+    "today": "Dnes: ",
+    "month": "30 dní: ",
+    "calls": "{n} otázka | {n} otázky | {n} otázok",
+    "limit": "Limit $",
+    "useDefault": "Predvolený",
+    "limitSaved": "Limit uložený",
+    "saved": "Uložené",
+    "homes": "Všetky domácnosti",
+    "homeFacts": "{n} rastlina · od {date} | {n} rastliny · od {date} | {n} rastlín · od {date}",
+    "role": "Rola",
+    "owner": "Vlastník",
+    "member": "Člen",
+    "noMembers": "Už tu nikto nebýva.",
+    "deleteHomeText": "Zmizne jej {n} rastlina, denník, fotky a rozhovory pre všetkých. Na potvrdenie napíš názov. | Zmiznú jej {n} rastliny, denníky, fotky a rozhovory pre všetkých. Na potvrdenie napíš názov. | Zmizne jej {n} rastlín, denníky, fotky a rozhovory pre všetkých. Na potvrdenie napíš názov.",
+    "homeDeleted": "{name} zmazaná",
+    "homeName": "Názov domácnosti"
   }
 }

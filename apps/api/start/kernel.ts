@@ -41,5 +41,6 @@ router.use([
  * the routes or the routes group.
  */
 export const middleware = router.named({
-  supabaseAuth: () => import('#middleware/supabase_auth_middleware')
+  supabaseAuth: () => import('#middleware/supabase_auth_middleware'),
+  admin: () => import('#middleware/admin_middleware')
 })

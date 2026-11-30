@@ -41,3 +41,27 @@ router
   .post('/chats/:id/messages', [controllers.Chats, 'message'])
   .as('chats.message')
   .use(middleware.supabaseAuth())
+
+router
+  .group(() => {
+    router.get('usage', [controllers.Ai, 'usage']).as('usage')
+    router.post('identify', [controllers.Ai, 'identify']).as('identify')
+  })
+  .prefix('/ai')
+  .as('ai')
+  .use(middleware.supabaseAuth())
+
+router
+  .group(() => {
+    router.get('overview', [controllers.Admin, 'overview']).as('overview')
+    router.patch('homes/:id', [controllers.Admin, 'renameHome']).as('homes.rename')
+    router.delete('homes/:id', [controllers.Admin, 'deleteHome']).as('homes.delete')
+    router.patch('homes/:id/members/:userId', [controllers.Admin, 'setRole']).as('members.role')
+    router
+      .delete('homes/:id/members/:userId', [controllers.Admin, 'removeMember'])
+      .as('members.remove')
+    router.put('limits/:userId', [controllers.Admin, 'setLimit']).as('limits.set')
+  })
+  .prefix('/admin')
+  .as('admin')
+  .use([middleware.supabaseAuth(), middleware.admin()])

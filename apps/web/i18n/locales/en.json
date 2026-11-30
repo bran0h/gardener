@@ -27,7 +27,8 @@
     "account": "Account",
     "signedInAs": "Signed in as",
     "language": "Language",
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "admin": "Admin"
   },
   "dashboard": {
     "greeting": {
@@ -122,7 +123,11 @@
     "saving": "Saving…",
     "plantIt": "Plant it!",
     "saveChanges": "Save changes",
-    "newPlant": "New plant"
+    "newPlant": "New plant",
+    "identify": "Recognise from photo",
+    "identifying": "Looking closely…",
+    "identified": "Looks like {species}. Check what got filled in.",
+    "confidence": "{n} % sure"
   },
   "kinds": {
     "leafy": "Leafy",
@@ -291,7 +296,9 @@
     "imageProcess": "Could not process the image.",
     "photoTooBig": "That photo is too big.",
     "chatOff": "The plant chat is not set up on the server yet.",
-    "chatFailed": "The assistant could not answer. Try again in a moment."
+    "chatFailed": "The assistant could not answer. Try again in a moment.",
+    "aiLimit": "You've reached today's limit for the assistant. It resets at midnight.",
+    "notAPlant": "That doesn't look like a plant. Try a closer photo."
   },
   "photos": {
     "title": "Photos",
@@ -364,6 +371,30 @@
     "chats": "Chats",
     "wholeHome": "Whole home",
     "about": "about {name}",
-    "noChats": "No chats yet."
+    "noChats": "No chats yet.",
+    "usage": "Today {spent} of {limit}"
+  },
+  "admin": {
+    "title": "Admin",
+    "notAdmin": "This page is for admins only.",
+    "ai": "Assistant spending",
+    "totals": "Today {today} · last 30 days {month}",
+    "limitHint": "Daily limit per person, counted from midnight. Empty means the default ({limit}).",
+    "today": "Today: ",
+    "month": "30 days: ",
+    "calls": "{n} question | {n} questions",
+    "limit": "Limit $",
+    "useDefault": "Default",
+    "limitSaved": "Limit saved",
+    "saved": "Saved",
+    "homes": "All homes",
+    "homeFacts": "{n} plant · since {date} | {n} plants · since {date}",
+    "role": "Role",
+    "owner": "Owner",
+    "member": "Member",
+    "noMembers": "Nobody lives here any more.",
+    "deleteHomeText": "Its {n} plant, diary, photos and chats go for everyone. Type the name to confirm. | Its {n} plants, diaries, photos and chats go for everyone. Type the name to confirm.",
+    "homeDeleted": "{name} deleted",
+    "homeName": "Home name"
   }
 }

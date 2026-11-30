@@ -6,6 +6,10 @@ const { reset } = useAccess()
 const { clear } = usePlants()
 const { clear: clearHomes } = useHomes()
 const { syncLocale } = usePush()
+const { isAdmin, checkAdmin } = useAdmin()
+onMounted(() => {
+  checkAdmin().catch(() => {})
+})
 
 const open = ref(false)
 const root = ref<HTMLElement>()
@@ -34,6 +38,7 @@ async function signOut() {
   reset()
   clear()
   clearHomes()
+  isAdmin.value = null
   await navigateTo('/login')
 }
 </script>
@@ -95,7 +100,10 @@ async function signOut() {
           </div>
         </div>
 
-        <div class="border-t-2 border-dashed border-ink/15 pt-3">
+        <div class="flex flex-col gap-1 border-t-2 border-dashed border-ink/15 pt-3">
+          <NuxtLink v-if="isAdmin" to="/admin" role="menuitem" class="btn btn-ghost w-full justify-start!" @click="open = false">
+            {{ $t('menu.admin') }}
+          </NuxtLink>
           <button type="button" role="menuitem" class="btn btn-ghost w-full justify-start!" @click="signOut">
             {{ $t('menu.signOut') }}
           </button>

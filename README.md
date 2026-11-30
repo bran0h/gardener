@@ -81,6 +81,21 @@ as buttons; the app performs them as the person who presses one. A plant chat an
 be saved to the diary as a note. Without `OPENROUTER_API_KEY` the chat answers `errors.chatOff`;
 set `OPENROUTER_SEND_PHOTO=false` for a text-only model.
 
+## AI limits and admin
+
+Every call to the model is recorded in `gardener_ai_usage` (tokens and the cost OpenRouter reports),
+written by the API as `gardener_api`, so nobody can reset their own count. Before each chat answer
+or plant recognition the API sums the person's spending since midnight (`AI_LIMIT_TIMEZONE`,
+default Europe/Bratislava) and refuses with `errors.aiLimit` past their limit: their row in
+`gardener_ai_limits`, otherwise `AI_DAILY_LIMIT_USD` (default 1.00).
+
+`/admin` (people holding the `admin` role; link in the user menu) shows everyone's spending and
+sets their limits, and lists every home: rename, delete, change roles, remove people. It goes
+through the API (`/admin/*`, `app/middleware/admin_middleware.ts`), not RLS.
+
+Plant recognition: in the plant form, *Recognise from photo* sends the photo to `POST /ai/identify`,
+which asks the model for name, species, kind, light, watering interval and tips, and fills the form.
+
 ## Supabase
 
 Self-hosted at `https://supabase.hozza.dev` (Docker in `/opt/supabase` on 169.58.223.190,

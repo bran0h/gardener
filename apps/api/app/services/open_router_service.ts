@@ -1,4 +1,5 @@
 import env from '#start/env'
+import type { Usage } from '#services/ai_usage_service'
 
 const ENDPOINT = 'https://openrouter.ai/api/v1/chat/completions'
 const DEFAULT_MODEL = 'openrouter/auto'
@@ -22,8 +23,22 @@ export type Tool = {
   function: { name: string; description: string; parameters: Record<string, unknown> }
 }
 
-/** What a completion streams: text as it arrives, then any tool calls once complete. */
-export type StreamEvent = { type: 'text'; text: string } | { type: 'tools'; calls: ToolCall[] }
+/**
+ * What a completion streams: text as it arrives, then any tool calls once
+ * complete, and what it cost (OpenRouter's last chunk).
+ */
+export type StreamEvent =
+  | { type: 'text'; text: string }
+  | { type: 'tools'; calls: ToolCall[] }
+  | { type: 'usage'; usage: Usage; model: string | null }
+
+type RawUsage = { prompt_tokens?: number; completion_tokens?: number; cost?: number }
+
+const toUsage = (u?: RawUsage | null): Usage => ({
+  promptTokens: u?.prompt_tokens ?? 0,
+  completionTokens: u?.completion_tokens ?? 0,
+  costUsd: u?.cost ?? 0,
+})
 
 export class OpenRouterError extends Error {
   constructor(
@@ -39,6 +54,48 @@ export class OpenRouterService {
     return !!env.get('OPENROUTER_API_KEY')?.release()
   }
 
+  #request(body: Record<string, unknown>, signal?: AbortSignal) {
+    const key = env.get('OPENROUTER_API_KEY')?.release()
+    if (!key) throw new OpenRouterError('OPENROUTER_API_KEY is not set')
+    return fetch(ENDPOINT, {
+      method: 'POST',
+      signal,
+      headers: { 'authorization': `Bearer ${key}`, 'content-type': 'application/json' },
+      body: JSON.stringify({
+        model: env.get('OPENROUTER_MODEL') || DEFAULT_MODEL,
+        // Report tokens and cost, for the daily limit.
+        usage: { include: true },
+        ...body,
+      }),
+    })
+  }
+
+  /** One answer, not streamed (identifying a plant). */
+  async complete(
+    messages: ChatMessage[],
+    options: { maxTokens?: number; json?: boolean } = {}
+  ): Promise<{ text: string; usage: Usage; model: string | null }> {
+    const res = await this.#request({
+      messages,
+      max_tokens: options.maxTokens ?? 800,
+      ...(options.json ? { response_format: { type: 'json_object' } } : {}),
+    })
+    if (!res.ok) {
+      const detail = await res.text().catch(() => '')
+      throw new OpenRouterError(`OpenRouter ${res.status}: ${detail.slice(0, 500)}`, res.status)
+    }
+    const data = (await res.json()) as {
+      model?: string
+      usage?: RawUsage
+      choices?: { message?: { content?: string | null } }[]
+    }
+    return {
+      text: data.choices?.[0]?.message?.content ?? '',
+      usage: toUsage(data.usage),
+      model: data.model ?? null,
+    }
+  }
+
   /**
    * Resolves once OpenRouter has accepted the request (so errors can still be
    * answered with a status), then hands back the stream of events.
@@ -48,21 +105,10 @@ export class OpenRouterService {
     tools: Tool[],
     signal: AbortSignal
   ): Promise<AsyncGenerator<StreamEvent>> {
-    const key = env.get('OPENROUTER_API_KEY')?.release()
-    if (!key) throw new OpenRouterError('OPENROUTER_API_KEY is not set')
-
-    const res = await fetch(ENDPOINT, {
-      method: 'POST',
-      signal,
-      headers: { 'authorization': `Bearer ${key}`, 'content-type': 'application/json' },
-      body: JSON.stringify({
-        model: env.get('OPENROUTER_MODEL') || DEFAULT_MODEL,
-        messages,
-        ...(tools.length ? { tools } : {}),
-        stream: true,
-        max_tokens: 1500,
-      }),
-    })
+    const res = await this.#request(
+      { messages, ...(tools.length ? { tools } : {}), stream: true, max_tokens: 1500 },
+      signal
+    )
     if (!res.ok || !res.body) {
       const detail = await res.text().catch(() => '')
       throw new OpenRouterError(`OpenRouter ${res.status}: ${detail.slice(0, 500)}`, res.status)
@@ -106,13 +152,20 @@ async function* events(body: ReadableStream<Uint8Array>): AsyncGenerator<StreamE
         yield* finish()
         return
       }
-      let event: { error?: { message?: string }; choices?: { delta?: Delta }[] }
+      let event: {
+        error?: { message?: string }
+        model?: string
+        usage?: RawUsage
+        choices?: { delta?: Delta }[]
+      }
       try {
         event = JSON.parse(data)
       } catch {
         continue
       }
       if (event.error) throw new OpenRouterError(event.error.message ?? 'OpenRouter stream error')
+      if (event.usage)
+        yield { type: 'usage', usage: toUsage(event.usage), model: event.model ?? null }
       const delta = event.choices?.[0]?.delta
       if (delta?.content) yield { type: 'text', text: delta.content }
       for (const t of delta?.tool_calls ?? []) {

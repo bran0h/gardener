@@ -4,6 +4,8 @@
  */
 
 export const controllers = {
+  Admin: () => import('#controllers/admin_controller'),
+  Ai: () => import('#controllers/ai_controller'),
   Chats: () => import('#controllers/chats_controller'),
   Pushes: () => import('#controllers/pushes_controller'),
 }
