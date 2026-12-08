@@ -16,8 +16,10 @@ const { t } = useI18n()
 const { formatDay } = useFormat()
 const money = useMoney()
 
+// A plant's page and its edit page both chat about that plant.
+const PLANT_ROUTES = ['plants-id', 'plants-id-edit']
 const pagePlant = computed(() =>
-  route.name === 'plants-id' ? plants.value.find(p => p.id === String(route.params.id)) ?? null : null
+  PLANT_ROUTES.includes(String(route.name)) ? plants.value.find(p => p.id === String(route.params.id)) ?? null : null
 )
 const homeId = computed(() => pagePlant.value?.home_id ?? home.value?.id ?? null)
 
