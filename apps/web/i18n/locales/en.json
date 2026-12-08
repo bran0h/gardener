@@ -73,6 +73,8 @@
     "withUsSince": "With us since",
     "water": "Water",
     "everyDays": "every {n} day | every {n} days",
+    "inWinter": "in winter every {n} day | in winter every {n} days",
+    "inSummer": "rest of the year every {n} day | rest of the year every {n} days",
     "last": "last: {when}",
     "wateredNow": "Watered now",
     "diary": "Diary",
@@ -114,6 +116,9 @@
     "days": "days",
     "or": "or",
     "noSchedule": "Leave empty if it doesn't need a schedule.",
+    "winterDifferent": "Less in winter",
+    "winterEvery": "November to February every",
+    "winterHint": "Most plants rest in winter and need water less often.",
     "lastWateredOn": "Last watered on",
     "gotItOn": "Got it on",
     "notSure": "Not sure",
@@ -127,7 +132,8 @@
     "identify": "Recognise from photo",
     "identifying": "Looking closely…",
     "identified": "Looks like {species}. Check what got filled in.",
-    "confidence": "{n} % sure"
+    "confidence": "{n} % sure",
+    "alternatives": "Or maybe: {list}"
   },
   "kinds": {
     "leafy": "Leafy",
@@ -361,6 +367,7 @@
     "inDiary": "In the diary",
     "change": {
       "water": "Water every {n} day | Water every {n} days",
+      "waterWinter": "Water in winter every {n} day | Water in winter every {n} days",
       "location": "Move to: {v}",
       "light": "Light: {v}",
       "species": "Species: {v}",

@@ -21,6 +21,8 @@ export type Plant = {
   location: string | null
   light: Light | null
   water_every_days: number | null
+  /** November–February; null waters the same all year. */
+  water_every_days_winter: number | null
   last_watered_at: string | null
   /** Who logged the latest watering. */
   last_watered_by: string | null
@@ -36,7 +38,7 @@ export type Plant = {
 /** What the form writes. The last_* dates follow the care log and are never written directly. */
 export type PlantInput = Pick<Plant,
   'home_id' | 'name' | 'species' | 'kind' | 'location' | 'light' | 'water_every_days'
-  | 'photo_path' | 'notes' | 'acquired_on'>
+  | 'water_every_days_winter' | 'photo_path' | 'notes' | 'acquired_on'>
 
 export type CareLog = {
   id: string
@@ -138,7 +140,7 @@ export type ChatAction =
     id: string
     type: 'update_plant'
     plant_id: string
-    changes: Partial<Pick<Plant, 'water_every_days' | 'location' | 'light' | 'species' | 'kind'>> & {
+    changes: Partial<Pick<Plant, 'water_every_days' | 'water_every_days_winter' | 'location' | 'light' | 'species' | 'kind'>> & {
       /** Added to the plant's notes as they are when accepted. */
       notes_append?: string
     }

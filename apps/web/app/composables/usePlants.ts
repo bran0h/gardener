@@ -164,7 +164,7 @@ export function usePlants() {
     await removePhoto(photo.path).catch(() => {})
   }
 
-  async function savePlantFields(id: string, fields: Partial<Pick<Plant, 'photo_path' | 'water_every_days' | 'location' | 'light' | 'species' | 'kind' | 'notes'>>) {
+  async function savePlantFields(id: string, fields: Partial<Pick<Plant, 'photo_path' | 'water_every_days' | 'water_every_days_winter' | 'location' | 'light' | 'species' | 'kind' | 'notes'>>) {
     const { data, error } = await supabase.from(PLANTS).update(fields).eq('id', id).select().single()
     if (error) throw error
     upsertLocal(data as Plant)

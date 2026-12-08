@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { LOGGABLE_KINDS, type CareKind, type CareLog } from '~/types/plant'
+import { isWinter } from '#shared/utils/care'
 
 const route = useRoute()
 const id = String(route.params.id)
@@ -56,6 +57,15 @@ onMounted(async () => {
 useHead({ title: () => plant.value ? `${plant.value.name} · Gardener` : 'Gardener' })
 
 const waterDays = computed(() => plant.value && plantDue(plant.value))
+
+// The interval in force today, and the other season's, when they differ.
+const winterNow = isWinter(new Date())
+const interval = computed(() => plant.value && waterEvery(plant.value))
+const otherSeason = computed(() => {
+  const p = plant.value
+  if (!p?.water_every_days || !p.water_every_days_winter || p.water_every_days_winter === p.water_every_days) return null
+  return winterNow ? p.water_every_days : p.water_every_days_winter
+})
 
 const busy = ref(false)
 
@@ -193,8 +203,14 @@ async function destroy() {
               <p class="flex items-center gap-2 font-script text-3xl font-bold">
                 <CareIcon kind="water" class="size-7!" /> {{ $t('plant.water') }}
               </p>
-              <p v-if="plant.water_every_days" class="mt-1">
-                {{ $t('plant.everyDays', { n: plant.water_every_days }, plant.water_every_days) }}
+              <p v-if="interval" class="mt-1">
+                <template v-if="otherSeason && winterNow">
+                  ❄️
+                </template>
+                {{ $t('plant.everyDays', { n: interval }, interval) }}
+                <span v-if="otherSeason" class="text-sm text-ink-soft">
+                  · {{ winterNow ? $t('plant.inSummer', { n: otherSeason }, otherSeason) : $t('plant.inWinter', { n: otherSeason }, otherSeason) }}
+                </span>
               </p>
               <p class="text-sm text-ink-soft">
                 {{ $t('plant.last', { when: relativeDay(plant.last_watered_at) }) }}

@@ -28,6 +28,11 @@ const bodyParserConfig = defineConfig({
    */
   json: {
     /**
+     * A photo to recognise arrives as a data: URL (up to ~2 MB, see validators/ai.ts).
+     */
+    limit: '3mb',
+
+    /**
      * Normalize empty string values to null.
      */
     convertEmptyStringsToNull: true,

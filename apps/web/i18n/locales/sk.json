@@ -73,6 +73,8 @@
     "withUsSince": "S nami od",
     "water": "Polievanie",
     "everyDays": "každý {n} deň | každé {n} dni | každých {n} dní",
+    "inWinter": "v zime každý {n} deň | v zime každé {n} dni | v zime každých {n} dní",
+    "inSummer": "inak každý {n} deň | inak každé {n} dni | inak každých {n} dní",
     "last": "naposledy: {when}",
     "wateredNow": "Práve poliate",
     "diary": "Denník",
@@ -114,6 +116,9 @@
     "days": "dní",
     "or": "alebo",
     "noSchedule": "Nechaj prázdne, ak nepotrebuje rozvrh.",
+    "winterDifferent": "V zime menej",
+    "winterEvery": "Od novembra do februára každých",
+    "winterHint": "Väčšina rastlín v zime oddychuje a potrebuje vodu menej často.",
     "lastWateredOn": "Naposledy poliate",
     "gotItOn": "Máme ju od",
     "notSure": "Neviem",
@@ -127,7 +132,8 @@
     "identify": "Rozpoznať z fotky",
     "identifying": "Pozerám zblízka…",
     "identified": "Vyzerá to na {species}. Skontroluj, čo sa vyplnilo.",
-    "confidence": "istota {n} %"
+    "confidence": "istota {n} %",
+    "alternatives": "Alebo možno: {list}"
   },
   "kinds": {
     "leafy": "Listnatá",
@@ -361,6 +367,7 @@
     "inDiary": "V denníku",
     "change": {
       "water": "Polievať každý {n} deň | Polievať každé {n} dni | Polievať každých {n} dní",
+      "waterWinter": "V zime polievať každý {n} deň | V zime polievať každé {n} dni | V zime polievať každých {n} dní",
       "location": "Presunúť: {v}",
       "light": "Svetlo: {v}",
       "species": "Druh: {v}",

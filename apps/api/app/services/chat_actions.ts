@@ -17,6 +17,7 @@ export type ChatAction =
       plant_id: string
       changes: {
         water_every_days?: number
+        water_every_days_winter?: number
         location?: string
         light?: (typeof LIGHTS)[number]
         species?: string
@@ -43,12 +44,24 @@ export const CHAT_TOOLS: Tool[] = [
     function: {
       name: 'update_plant',
       description:
-        "Propose changing a plant's settings in the app (watering schedule, spot, light, species, kind) or adding to its notes. The person sees a button and decides; nothing changes until they press it. Only propose what you would really recommend.",
+        "Propose changing a plant's settings in the app (watering schedule incl. a separate winter interval, spot, light, species, kind) or adding to its notes. The person sees a button and decides; nothing changes until they press it. Only propose what you would really recommend.",
       parameters: {
         type: 'object',
         properties: {
           plant_id: { type: 'string', description: 'The "Plant id" from the plant data.' },
-          water_every_days: { type: 'integer', minimum: 1, maximum: 365 },
+          water_every_days: {
+            type: 'integer',
+            minimum: 1,
+            maximum: 365,
+            description:
+              'The usual interval (all year, or outside winter when a winter interval is set).',
+          },
+          water_every_days_winter: {
+            type: 'integer',
+            minimum: 1,
+            maximum: 365,
+            description: 'The interval from November to February, usually longer.',
+          },
           location: { type: 'string', maxLength: 60, description: 'The room or spot.' },
           light: { type: 'string', enum: LIGHTS },
           species: { type: 'string', maxLength: 120 },
@@ -113,6 +126,9 @@ export function toActions(calls: ToolCall[], ctx: ChatContext): ChatAction[] {
       const changes: Extract<ChatAction, { type: 'update_plant' }>['changes'] = {}
       const every = Number(a.water_every_days)
       if (Number.isInteger(every) && every >= 1 && every <= 365) changes.water_every_days = every
+      const winter = Number(a.water_every_days_winter)
+      if (Number.isInteger(winter) && winter >= 1 && winter <= 365)
+        changes.water_every_days_winter = winter
       const location = str(a.location, 60)
       if (location) changes.location = location
       if (LIGHTS.includes(a.light as never)) changes.light = a.light as (typeof LIGHTS)[number]

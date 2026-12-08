@@ -18,6 +18,7 @@ export default class Plant extends BaseModel {
     'home_id',
     'name',
     'water_every_days',
+    'water_every_days_winter',
     'last_watered_at',
     'snoozed_until',
   ]
@@ -38,6 +39,9 @@ export default class Plant extends BaseModel {
   @column()
   declare waterEveryDays: number | null
 
+  /** November–February; null waters the same all year. */
+  @column()
+  declare waterEveryDaysWinter: number | null
 
   @column.dateTime()
   declare lastWateredAt: DateTime | null
@@ -45,5 +49,4 @@ export default class Plant extends BaseModel {
   /** "Soil still wet": not due before this date (the person's calendar). */
   @column.date()
   declare snoozedUntil: DateTime | null
-
 }

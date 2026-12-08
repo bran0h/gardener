@@ -97,8 +97,20 @@ App invites: on `/admin`, *Create link* makes a one-person link `/join/<token>` 
 `gardener_app_invites`). Accepting it (`gardener_accept_app_invite`) grants the `gardener` role and
 gives the person their own home; `/join/` is reachable without the role, like `/invite/`.
 
-Plant recognition: in the plant form, *Recognise from photo* sends the photo to `POST /ai/identify`,
-which asks the model for name, species, kind, light, watering interval and tips, and fills the form.
+Plant recognition: in the plant form, *Recognise from photo* sends the photo (1600 px) to
+`POST /ai/identify`. With `PLANTNET_API_KEY` set, [Pl@ntNet](https://my.plantnet.org) (a model
+trained only on plants; free up to 500 identifications a day) names the likeliest species first; the
+language model then picks among them from the photo and fills in name, kind, light, both watering
+intervals and tips. Without the key, or when Pl@ntNet fails, the model works alone.
+`OPENROUTER_IDENTIFY_MODEL` picks a different (vision) model for this than the chat's.
+
+## Seasonal watering
+
+A plant can have a second interval for winter, November to February (`water_every_days_winter`,
+null = same all year). The due day is the first day on which the days since the last watering reach
+that day's interval, so a plant watered on 28 October every 7 days, every 14 in winter, is due on
+11 November. The rule lives twice, kept the same: `apps/web/shared/utils/care.ts` (the app) and
+`apps/api/app/services/watering.ts` (reminders and the chat's data).
 
 ## Supabase
 

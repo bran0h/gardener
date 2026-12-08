@@ -1,5 +1,6 @@
 import env from '#start/env'
 import { eq, type SupabaseAs } from '#services/supabase_as'
+import { dayNumber, daysUntilWater, isWinter } from '#services/watering'
 
 type PlantRow = {
   id: string
@@ -10,6 +11,7 @@ type PlantRow = {
   location: string | null
   light: string | null
   water_every_days: number | null
+  water_every_days_winter: number | null
   last_watered_at: string | null
   snoozed_until: string | null
   photo_path: string | null
@@ -34,7 +36,6 @@ export interface ChatContext {
 
 const PLANT_LOGS = 80
 const HOME_LOGS_PER_PLANT = 6
-const DAY = 86_400_000
 
 /**
  * What the assistant is told about a plant or a whole home. Everything is read
@@ -109,17 +110,16 @@ export class PlantContextService {
 }
 
 const day = (iso: string) => iso.slice(0, 10)
-const dayMs = (d: string) => Date.parse(`${d}T00:00:00Z`)
 
 /** Same rule as the app (shared/utils/care.ts): days until water is due, honouring "skip". */
 function dueIn(p: PlantRow, today: string): number | null {
-  if (!p.water_every_days) return null
-  let days = p.last_watered_at
-    ? Math.round((dayMs(day(p.last_watered_at)) + p.water_every_days * DAY - dayMs(today)) / DAY)
-    : 0
-  if (p.snoozed_until)
-    days = Math.max(days, Math.round((dayMs(p.snoozed_until) - dayMs(today)) / DAY))
-  return days
+  const days = daysUntilWater(
+    { everyDays: p.water_every_days, winterEveryDays: p.water_every_days_winter },
+    p.last_watered_at ? day(p.last_watered_at) : null,
+    today
+  )
+  if (days === null || !p.snoozed_until) return days
+  return Math.max(days, dayNumber(p.snoozed_until) - dayNumber(today))
 }
 
 function describePlant(p: PlantRow, today: string): string[] {
@@ -129,11 +129,17 @@ function describePlant(p: PlantRow, today: string): string[] {
   lines.push(`Spot: ${p.location ?? '(not set)'}`)
   lines.push(`Light there: ${p.light ?? '(not set)'}`)
   if (p.acquired_on) lines.push(`Had since: ${p.acquired_on}`)
-  lines.push(
-    p.water_every_days
-      ? `Watering schedule: every ${p.water_every_days} days`
-      : 'Watering schedule: none set'
-  )
+  if (!p.water_every_days) lines.push('Watering schedule: none set')
+  else if (p.water_every_days_winter && p.water_every_days_winter !== p.water_every_days) {
+    lines.push(
+      `Watering schedule: every ${p.water_every_days} days, in winter (November–February) every ${p.water_every_days_winter} days`,
+      `Season now: ${isWinter(today) ? 'winter' : 'not winter'}`
+    )
+  } else {
+    lines.push(
+      `Watering schedule: every ${p.water_every_days} days all year (no separate winter interval)`
+    )
+  }
   lines.push(`Last watered: ${p.last_watered_at ? day(p.last_watered_at) : 'never recorded'}`)
   if (p.snoozed_until && p.snoozed_until >= today) {
     lines.push(`Watering skipped (soil still wet) until: ${p.snoozed_until}`)

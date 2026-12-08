@@ -6,15 +6,49 @@ function startOfDay(d: Date) {
   return x
 }
 
+/** Months (1–12) with the winter watering interval: November to February. */
+export const WINTER_MONTHS = [11, 12, 1, 2] as const
+
+export function isWinter(d: Date): boolean {
+  return (WINTER_MONTHS as readonly number[]).includes(d.getMonth() + 1)
+}
+
+/** The interval that applies on a day: the winter one in winter, when the plant has one. */
+export function waterEvery(
+  p: { water_every_days: number | null, water_every_days_winter?: number | null },
+  on = new Date()
+): number | null {
+  if (!p.water_every_days) return null
+  return (isWinter(on) && p.water_every_days_winter) || p.water_every_days
+}
+
 /**
  * Whole days until the next care is due: negative when late, 0 for today,
  * null when the plant has no schedule. Never done counts as due today.
+ *
+ * With a winter interval, the due day is the first day on which the days since
+ * the last care reach the interval of that day's season: watered on 28 October
+ * every 7 days, but every 14 in winter, it is due on 11 November.
  */
-export function daysUntilDue(last: string | null, everyDays: number | null, now = new Date()): number | null {
+export function daysUntilDue(
+  last: string | null,
+  everyDays: number | null,
+  now = new Date(),
+  winterEveryDays: number | null = null
+): number | null {
   if (!everyDays) return null
   if (!last) return 0
-  const due = startOfDay(new Date(last)).getTime() + everyDays * DAY
-  return Math.round((due - startOfDay(now).getTime()) / DAY)
+  const start = startOfDay(new Date(last))
+  const longest = Math.max(everyDays, winterEveryDays ?? 0)
+  const day = new Date(start)
+  let k = 1
+  for (; k < longest; k++) {
+    day.setDate(day.getDate() + 1)
+    if (k >= ((isWinter(day) && winterEveryDays) || everyDays)) break
+  }
+  const due = new Date(start)
+  due.setDate(due.getDate() + k)
+  return Math.round((due.getTime() - startOfDay(now).getTime()) / DAY)
 }
 
 /** Days from today until a yyyy-mm-dd date (negative when it has passed). */
@@ -27,10 +61,15 @@ export function daysUntilDate(isoDate: string, now = new Date()): number {
  * not due before its snooze date. Null when it has no schedule.
  */
 export function plantDue(
-  p: { last_watered_at: string | null, water_every_days: number | null, snoozed_until?: string | null },
+  p: {
+    last_watered_at: string | null
+    water_every_days: number | null
+    water_every_days_winter?: number | null
+    snoozed_until?: string | null
+  },
   now = new Date()
 ): number | null {
-  const days = daysUntilDue(p.last_watered_at, p.water_every_days, now)
+  const days = daysUntilDue(p.last_watered_at, p.water_every_days, now, p.water_every_days_winter ?? null)
   if (days === null || !p.snoozed_until) return days
   return Math.max(days, daysUntilDate(p.snoozed_until, now))
 }

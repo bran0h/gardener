@@ -25,12 +25,24 @@ const form = reactive({
   location: p?.location ?? '',
   light: (p?.light ?? 'medium') as Light | null,
   water_every_days: (p ? p.water_every_days : 7) as number | string | null,
+  water_every_days_winter: (p?.water_every_days_winter ?? null) as number | string | null,
   acquired_on: p?.acquired_on ?? '',
   notes: p?.notes ?? ''
 })
 const lastWatered = ref(todayInput())
 
 const WATER_PRESETS = [3, 7, 10, 14, 21, 30]
+const WINTER_PRESETS = [7, 14, 21, 30]
+
+// Winter (November–February) can have its own, usually longer, interval.
+const winterOn = ref(!!p?.water_every_days_winter)
+function toggleWinter() {
+  winterOn.value = !winterOn.value
+  if (winterOn.value && !days(form.water_every_days_winter)) {
+    const summer = days(form.water_every_days)
+    form.water_every_days_winter = summer ? Math.min(365, summer * 2) : 14
+  }
+}
 
 const rooms = computed(() =>
   [...new Set(plants.value.map(x => x.location).filter((x): x is string => !!x))].sort()
@@ -61,7 +73,7 @@ onBeforeUnmount(() => {
   if (objectUrl) URL.revokeObjectURL(objectUrl)
 })
 
-// Recognising the plant in the photo (the API asks the model) ---------------------
+// Recognising the plant in the photo (the API asks Pl@ntNet and the model) ---------------------
 
 type Guess = {
   name: string | null
@@ -69,8 +81,13 @@ type Guess = {
   kind: PlantKind | null
   light: Light | null
   water_every_days: number | null
+  water_every_days_winter: number | null
   notes: string | null
   confidence: number | null
+  /** Other likely species (botanical names), best first. */
+  alternatives?: string[]
+  /** Who named the species: Pl@ntNet, or the language model alone. */
+  source?: 'plantnet' | 'model'
 }
 
 const { api } = useApi()
@@ -85,7 +102,7 @@ async function identify() {
   identifyError.value = ''
   try {
     const source = photoFile.value ?? await (await fetch(photoPreview.value)).blob()
-    const image = await blobToDataUrl(await shrinkImage(source, 1024, 0.8))
+    const image = await blobToDataUrl(await shrinkImage(source, 1600, 0.88))
     const g = await api<Guess>('/ai/identify', {
       method: 'POST',
       body: { image, locale: locale.value === 'sk' ? 'sk' : 'en', home_id: home.value?.id }
@@ -96,6 +113,10 @@ async function identify() {
     if (g.kind) form.kind = g.kind
     if (g.light) form.light = g.light
     if (g.water_every_days) form.water_every_days = g.water_every_days
+    if (g.water_every_days_winter && g.water_every_days_winter !== g.water_every_days) {
+      form.water_every_days_winter = g.water_every_days_winter
+      winterOn.value = true
+    }
     if (g.notes && !form.notes.trim()) form.notes = g.notes
     guess.value = g
   } catch (e) {
@@ -147,6 +168,7 @@ async function submit() {
       location: blank(form.location),
       light: form.light,
       water_every_days: days(form.water_every_days),
+      water_every_days_winter: winterOn.value && days(form.water_every_days) ? days(form.water_every_days_winter) : null,
       acquired_on: form.acquired_on || null,
       notes: blank(form.notes),
       photo_path
@@ -208,6 +230,9 @@ async function submit() {
           {{ $t('form.identified', { species: guess.species ?? guess.name ?? '?' }) }}
           <template v-if="guess.confidence !== null">
             ({{ $t('form.confidence', { n: Math.round(guess.confidence * 100) }) }})
+          </template>
+          <template v-if="guess.alternatives?.length">
+            <br>{{ $t('form.alternatives', { list: guess.alternatives.join(', ') }) }}
           </template>
         </p>
       </div>
@@ -324,6 +349,45 @@ async function submit() {
         <p class="mt-1 text-sm text-ink-soft">
           {{ $t('form.noSchedule') }}
         </p>
+
+        <div v-if="days(form.water_every_days)" class="mt-3">
+          <button
+            type="button"
+            class="btn btn-sm"
+            :class="winterOn ? 'btn-water' : 'opacity-75'"
+            :aria-pressed="winterOn"
+            @click="toggleWinter"
+          >
+            ❄️ {{ $t('form.winterDifferent') }}
+          </button>
+          <div v-if="winterOn" class="mt-2 flex flex-wrap items-center gap-2">
+            <label for="water-winter">{{ $t('form.winterEvery') }}</label>
+            <input
+              id="water-winter"
+              v-model.number="form.water_every_days_winter"
+              type="number"
+              min="1"
+              max="365"
+              class="input w-24!"
+              placeholder="–"
+            >
+            <span>{{ $t('form.days') }}</span>
+            <span class="mx-1 text-ink-soft">{{ $t('form.or') }}</span>
+            <button
+              v-for="d in WINTER_PRESETS"
+              :key="d"
+              type="button"
+              class="chip"
+              :class="form.water_every_days_winter === d ? 'bg-water-light!' : 'bg-white!'"
+              @click="form.water_every_days_winter = d"
+            >
+              {{ d }}
+            </button>
+          </div>
+          <p class="mt-1 text-sm text-ink-soft">
+            {{ $t('form.winterHint') }}
+          </p>
+        </div>
 
         <div v-if="isNew && form.water_every_days" class="mt-3">
           <label for="last-watered" class="text-lg">{{ $t('form.lastWateredOn') }}</label>

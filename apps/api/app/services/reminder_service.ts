@@ -7,8 +7,8 @@ import Profile from '#models/profile'
 import PushSubscription from '#models/push_subscription'
 import { APP_ROLE } from '#services/supabase_auth_service'
 import { PushSenderService, type PushPayload } from '#services/push_sender_service'
+import { daysUntilWater } from '#services/watering'
 
-const DAY = 86_400_000
 const FALLBACK_TZ = 'Europe/Bratislava'
 
 export interface RunStats {
@@ -48,25 +48,17 @@ function safeZone(tz: string | null | undefined): string {
   }
 }
 
-function dayNumber(isoDate: string): number {
-  const [y, m, d] = isoDate.split('-').map(Number)
-  return Date.UTC(y!, m! - 1, d!) / DAY
-}
-
 /**
- * Whole days until care is due, in calendar days of the person's timezone:
- * negative when late, 0 for today, null without a schedule. Same rule as the
- * web app: never done counts as due today.
+ * Whole days until a plant needs water, in calendar days of the person's
+ * timezone (see watering.ts): negative when late, null without a schedule.
  */
-export function daysUntilDue(
-  last: DateTime | null,
-  everyDays: number | null,
-  today: string,
-  timeZone: string
-): number | null {
-  if (!everyDays) return null
-  if (!last) return 0
-  return dayNumber(localDate(last.toJSDate(), timeZone)) + everyDays - dayNumber(today)
+export function daysUntilDue(plant: Plant, today: string, timeZone: string): number | null {
+  const last = plant.lastWateredAt ? localDate(plant.lastWateredAt.toJSDate(), timeZone) : null
+  return daysUntilWater(
+    { everyDays: plant.waterEveryDays, winterEveryDays: plant.waterEveryDaysWinter },
+    last,
+    today
+  )
 }
 
 export type Locale = 'en' | 'sk'
@@ -130,7 +122,7 @@ export function buildDigest(
 ): PushPayload | null {
   const t = texts(locale)
   const thirsty = plants.filter((p) => {
-    const d = daysUntilDue(p.lastWateredAt, p.waterEveryDays, today, timeZone)
+    const d = daysUntilDue(p, today, timeZone)
     const snoozed = !!p.snoozedUntil && p.snoozedUntil.toISODate()! > today
     return d !== null && d <= 0 && !snoozed
   })

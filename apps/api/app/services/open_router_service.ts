@@ -54,7 +54,7 @@ export class OpenRouterService {
     return !!env.get('OPENROUTER_API_KEY')?.release()
   }
 
-  #request(body: Record<string, unknown>, signal?: AbortSignal) {
+  #request(body: Record<string, unknown>, signal?: AbortSignal, model?: string) {
     const key = env.get('OPENROUTER_API_KEY')?.release()
     if (!key) throw new OpenRouterError('OPENROUTER_API_KEY is not set')
     return fetch(ENDPOINT, {
@@ -62,7 +62,7 @@ export class OpenRouterService {
       signal,
       headers: { 'authorization': `Bearer ${key}`, 'content-type': 'application/json' },
       body: JSON.stringify({
-        model: env.get('OPENROUTER_MODEL') || DEFAULT_MODEL,
+        model: model || env.get('OPENROUTER_MODEL') || DEFAULT_MODEL,
         // Report tokens and cost, for the daily limit.
         usage: { include: true },
         ...body,
@@ -70,16 +70,20 @@ export class OpenRouterService {
     })
   }
 
-  /** One answer, not streamed (identifying a plant). */
+  /** One answer, not streamed (identifying a plant). `model` overrides OPENROUTER_MODEL. */
   async complete(
     messages: ChatMessage[],
-    options: { maxTokens?: number; json?: boolean } = {}
+    options: { maxTokens?: number; json?: boolean; model?: string } = {}
   ): Promise<{ text: string; usage: Usage; model: string | null }> {
-    const res = await this.#request({
-      messages,
-      max_tokens: options.maxTokens ?? 800,
-      ...(options.json ? { response_format: { type: 'json_object' } } : {}),
-    })
+    const res = await this.#request(
+      {
+        messages,
+        max_tokens: options.maxTokens ?? 800,
+        ...(options.json ? { response_format: { type: 'json_object' } } : {}),
+      },
+      undefined,
+      options.model
+    )
     if (!res.ok) {
       const detail = await res.text().catch(() => '')
       throw new OpenRouterError(`OpenRouter ${res.status}: ${detail.slice(0, 500)}`, res.status)

@@ -5,7 +5,7 @@ export const identifyValidator = vine.compile(
   vine.object({
     image: vine
       .string()
-      .maxLength(900_000)
+      .maxLength(2_000_000)
       .regex(/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/),
     locale: vine.enum(['en', 'sk'] as const).optional(),
     home_id: vine.string().uuid().optional(),

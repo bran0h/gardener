@@ -139,6 +139,7 @@ function describe(a: ChatAction): string[] {
   const c = a.changes
   const out: string[] = []
   if (c.water_every_days) out.push(t('chat.change.water', { n: c.water_every_days }, c.water_every_days))
+  if (c.water_every_days_winter) out.push(t('chat.change.waterWinter', { n: c.water_every_days_winter }, c.water_every_days_winter))
   if (c.location) out.push(t('chat.change.location', { v: c.location }))
   if (c.light) out.push(t('chat.change.light', { v: t(`lights.${c.light}`) }))
   if (c.species) out.push(t('chat.change.species', { v: c.species }))

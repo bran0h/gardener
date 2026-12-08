@@ -46,6 +46,7 @@ function systemPrompt(ctx: ChatContext, language: string) {
     '',
     'Guidelines:',
     '- Ground your answers in the data (schedules, diary, spots, light, notes). Point out patterns, e.g. watering much more or less often than the schedule.',
+    '- Plants can have a separate winter interval (November–February), when most rest and need water less often. If a plant would clearly benefit from one and has none, you may propose water_every_days_winter.',
     '- If a species is missing or unclear, say what you would assume, or ask.',
     '- Be concise: a few short paragraphs or a short "-" list. No headings or tables.',
     '- If something sounds serious (pests spreading, rot), say so plainly and give concrete next steps.',

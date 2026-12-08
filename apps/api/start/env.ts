@@ -52,6 +52,12 @@ export default await Env.create(new URL('../', import.meta.url), {
   OPENROUTER_API_KEY: Env.schema.secret.optional(),
   // Any OpenRouter model slug; one that reads images gets the plant's photo too.
   OPENROUTER_MODEL: Env.schema.string.optional(),
+  // A different model for recognising plants from a photo (must read images);
+  // defaults to OPENROUTER_MODEL.
+  OPENROUTER_IDENTIFY_MODEL: Env.schema.string.optional(),
+  // Pl@ntNet (https://my.plantnet.org/settings/api-key): names the species before the
+  // model fills in the care. Optional; free up to 500 identifications a day.
+  PLANTNET_API_KEY: Env.schema.secret.optional(),
   // Send the cover photo along (default true). Turn off for text-only models.
   OPENROUTER_SEND_PHOTO: Env.schema.boolean.optional(),
   // Spending limit per person and day, in US dollars (admins can set their own per person).
