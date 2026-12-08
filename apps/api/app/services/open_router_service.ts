@@ -54,20 +54,42 @@ export class OpenRouterService {
     return !!env.get('OPENROUTER_API_KEY')?.release()
   }
 
-  #request(body: Record<string, unknown>, signal?: AbortSignal, model?: string) {
+  /** Models that refused to answer without reasoning ("Reasoning is mandatory"). */
+  static #mustReason = new Set<string>()
+
+  /**
+   * Thinking models spend max_tokens on hidden reasoning first; with a long
+   * context they used all of it and answered nothing. So reasoning is off where
+   * the model allows it, and low where it insists.
+   */
+  async #request(body: Record<string, unknown>, signal?: AbortSignal, model?: string) {
     const key = env.get('OPENROUTER_API_KEY')?.release()
     if (!key) throw new OpenRouterError('OPENROUTER_API_KEY is not set')
-    return fetch(ENDPOINT, {
-      method: 'POST',
-      signal,
-      headers: { 'authorization': `Bearer ${key}`, 'content-type': 'application/json' },
-      body: JSON.stringify({
-        model: model || env.get('OPENROUTER_MODEL') || DEFAULT_MODEL,
-        // Report tokens and cost, for the daily limit.
-        usage: { include: true },
-        ...body,
-      }),
-    })
+    const slug = model || env.get('OPENROUTER_MODEL') || DEFAULT_MODEL
+    const send = () =>
+      fetch(ENDPOINT, {
+        method: 'POST',
+        signal,
+        headers: { 'authorization': `Bearer ${key}`, 'content-type': 'application/json' },
+        body: JSON.stringify({
+          model: slug,
+          // Report tokens and cost, for the daily limit.
+          usage: { include: true },
+          reasoning: OpenRouterService.#mustReason.has(slug)
+            ? { effort: 'low' }
+            : { enabled: false },
+          ...body,
+        }),
+      })
+
+    const res = await send()
+    if (res.status !== 400 || OpenRouterService.#mustReason.has(slug)) return res
+    const detail = await res.text().catch(() => '')
+    if (!/reasoning is mandatory/i.test(detail)) {
+      return new Response(detail, { status: res.status, headers: res.headers })
+    }
+    OpenRouterService.#mustReason.add(slug)
+    return send()
   }
 
   /** One answer, not streamed (identifying a plant). `model` overrides OPENROUTER_MODEL. */
@@ -78,7 +100,7 @@ export class OpenRouterService {
     const res = await this.#request(
       {
         messages,
-        max_tokens: options.maxTokens ?? 800,
+        max_tokens: options.maxTokens ?? 2000,
         ...(options.json ? { response_format: { type: 'json_object' } } : {}),
       },
       undefined,
@@ -110,7 +132,7 @@ export class OpenRouterService {
     signal: AbortSignal
   ): Promise<AsyncGenerator<StreamEvent>> {
     const res = await this.#request(
-      { messages, ...(tools.length ? { tools } : {}), stream: true, max_tokens: 1500 },
+      { messages, ...(tools.length ? { tools } : {}), stream: true, max_tokens: 3000 },
       signal
     )
     if (!res.ok || !res.body) {

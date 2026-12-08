@@ -163,7 +163,8 @@ export function toActions(calls: ToolCall[], ctx: ChatContext): ChatAction[] {
       })
     }
   }
-  return out.slice(0, 6)
+  // One per plant of a home, e.g. setting everyone's winter interval.
+  return out.slice(0, 12)
 }
 
 /** A line about earlier proposals, so the model knows what was accepted. */

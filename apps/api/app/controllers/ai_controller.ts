@@ -126,7 +126,7 @@ export default class AiController {
             ],
           },
         ],
-        { json: true, maxTokens: 900, model: env.get('OPENROUTER_IDENTIFY_MODEL') || undefined }
+        { json: true, maxTokens: 2000, model: env.get('OPENROUTER_IDENTIFY_MODEL') || undefined }
       )
     } catch (error) {
       logger.error({ err: error }, 'identify: OpenRouter refused')
